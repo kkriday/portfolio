@@ -1,959 +1,608 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kriday Kallalathil · Data Engineer</title>
-<meta name="description" content="Kriday Kallalathil, data engineer. Run the pipeline, query the database, see the work.">
-<meta property="og:title" content="Kriday Kallalathil · Data Engineer">
-<meta property="og:description" content="Every résumé is messy data. Here's mine. Run the pipeline.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23f7f4ee'/><circle cx='8' cy='16' r='3.5' fill='%23e0661a'/><circle cx='24' cy='9' r='3.5' fill='%232f6db5'/><circle cx='24' cy='23' r='3.5' fill='%23e0661a'/><path d='M11 16 L21 10 M11 16 L21 22' stroke='%2357514a' stroke-width='2'/></svg>">
+<title>Kriday Kallalathil, data engineer</title>
+<meta name="description" content="Kriday Kallalathil builds data pipelines and models. Try his churn model, campaign planner and CLV analysis right in the page.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230E1A2B'/><path d='M6 24 L13 15 L19 19 L26 8' stroke='%234FC3A1' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap" rel="stylesheet">
 <style>
-:root {
-  color-scheme: light;
-  --bg: #f7f4ee;
-  --bg-deep: #f0ece4;
-  --surface: #fffdf9;
-  --surface-2: #f4f0e8;
-  --line: #e2dccf;
-  --line-soft: #ece7dd;
-  --ink: #26221d;
-  --ink-2: #57514a;
-  --muted: #7a7369;
-  --accent: #e0661a;      /* chart marks: orange */
-  --accent-2: #2f6db5;    /* chart marks: blue */
-  --accent-btn: #b9511a;  /* button fill, white text passes AA */
-  --accent-t: #a84a16;    /* text-safe orange */
-  --accent2-t: #2f5d8a;   /* text-safe blue */
-  --warn-t: #8a6200;
-  --warn-bg: rgba(214,160,20,.16);
-  --red-t: #b23e2c;
-  --red-bg: rgba(178,62,44,.10);
-  --accent-bg: rgba(224,102,26,.10);
-  --green-t: #2f7a45;
-  --shadow: 0 1px 2px rgba(60,40,20,.05), 0 8px 24px rgba(60,40,20,.06);
-  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
-  --sans: "Space Grotesk", system-ui, -apple-system, sans-serif;
-  --r: 14px;
+:root{
+  color-scheme:dark;
+  --paper:#0E1A2B; --sheet:#12223A; --grid:rgba(140,180,225,.09); --grid-major:rgba(140,180,225,.22);
+  --ink:#E7EEF6; --pencil:#9DB0C6; --faint:#6F849C;
+  --green:#4FC3A1; --green-soft:rgba(79,195,161,.14); --risk:#F0718B; --risk-soft:rgba(240,113,139,.14);
+  --measure:40rem; --wide:68rem;
+  --f:"Schibsted Grotesk", system-ui, sans-serif;
 }
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body {
-  margin: 0; color: var(--ink); font: 17px/1.6 var(--sans);
-  background-color: var(--bg);
-  background-image: radial-gradient(rgba(60,40,20,.09) 1px, transparent 1px);
-  background-size: 22px 22px;
-  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.6 var(--f);font-feature-settings:"tnum" 1;-webkit-font-smoothing:antialiased}
+a{color:var(--green);text-underline-offset:.18em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:2px}
+.wrap{max-width:var(--wide);margin:0 auto;padding:0 1.5rem}
+.prose{max-width:var(--measure)}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.015em;line-height:1.12}
+h2{font-size:clamp(1.6rem,3.2vw,2.25rem);margin-bottom:.75rem}
+h3{font-size:1.15rem;letter-spacing:0}
+p{margin:0 0 1rem}
+.muted{color:var(--pencil)}
+section{padding:5.5rem 0 0}
+
+/* top bar */
+.top{display:flex;justify-content:space-between;align-items:center;padding:1.25rem 0;gap:1rem;flex-wrap:wrap}
+.top b{font-weight:700}
+.top nav{display:flex;gap:1.25rem;flex-wrap:wrap}
+.top nav a{color:var(--ink);text-decoration:none;font-weight:500}
+.top nav a:hover{color:var(--green)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:3rem;align-items:end;padding:4.5rem 0 1rem}
+.hero h1{font-size:clamp(2.6rem,7vw,5.25rem);font-weight:800;letter-spacing:-.035em;line-height:.98}
+.hero h1 span{display:block;font-weight:400;color:var(--pencil)}
+.hero .lede{font-size:1.25rem;line-height:1.5;margin:1.5rem 0 1.25rem;max-width:34rem}
+.status{display:inline-flex;align-items:center;gap:.6rem;background:var(--green-soft);color:#BFEBDD;padding:.45rem .85rem;border-radius:999px;font-weight:500;font-size:.95rem}
+.status::before{content:"";flex-shrink:0;width:.55rem;height:.55rem;border-radius:50%;background:var(--green)}
+.links{display:flex;gap:1.25rem;margin-top:1.25rem;flex-wrap:wrap;font-weight:500}
+.photo{aspect-ratio:4/5;border-radius:4px;overflow:hidden;background:var(--sheet);border:1px solid var(--grid-major);position:relative}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo .ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--faint);font-size:.9rem;padding:1rem;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:16px 16px}
+.photo .ph strong{display:block;font-size:2.5rem;color:var(--faint);font-weight:800}
+
+/* graph-paper sheet: the one bold element */
+.sheet{position:relative;margin-top:2rem;background-color:var(--sheet);border:1px solid var(--grid-major);border-radius:4px;
+  background-image:
+    linear-gradient(var(--grid-major) 1px,transparent 1px),linear-gradient(90deg,var(--grid-major) 1px,transparent 1px),
+    linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:80px 80px,80px 80px,16px 16px,16px 16px;background-position:-1px -1px;
+  box-shadow:0 20px 40px -24px rgba(0,0,0,.7)}
+.sheet-in{display:grid;grid-template-columns:20rem minmax(0,1fr);gap:0}
+.controls{padding:1.75rem;background:rgba(14,26,43,.88);border-right:1px solid var(--grid-major)}
+.readout{padding:1.75rem 2rem;background:rgba(18,34,58,.35)}
+.field{margin-bottom:1.25rem}
+.field>label,.field>.lab{display:flex;justify-content:space-between;font-weight:600;font-size:.95rem;margin-bottom:.4rem}
+.field output{font-weight:500;color:var(--pencil)}
+.seg{display:flex;flex-wrap:wrap;gap:.35rem}
+.seg button{font:inherit;font-size:.88rem;padding:.4rem .7rem;min-height:2.25rem;border:1px solid var(--grid-major);background:var(--paper);color:var(--ink);border-radius:3px;cursor:pointer}
+.seg button:hover{border-color:var(--pencil)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--green);margin:0}
+.note{font-size:.88rem;color:var(--pencil);font-style:italic}
+.big{font-size:clamp(3rem,7vw,4.75rem);font-weight:800;letter-spacing:-.04em;line-height:1}
+.verdict{font-size:1.15rem;font-weight:500;margin:.4rem 0 1.5rem}
+.meter{height:12px;background:var(--grid);border-radius:6px;position:relative;margin:1rem 0 .4rem;overflow:visible}
+.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;transition:width .25s ease,background .25s}
+.meter b{position:absolute;top:-6px;width:2px;height:24px;background:var(--ink)}
+.meter-scale{display:flex;justify-content:space-between;font-size:.8rem;color:var(--faint)}
+.drivers{list-style:none;margin:1.25rem 0 0;padding:0}
+.drivers li{display:grid;grid-template-columns:11rem 1fr 4rem;align-items:center;gap:.75rem;padding:.3rem 0;font-size:.93rem}
+.drivers .bar{height:10px;position:relative}
+.drivers .bar::before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:var(--grid-major)}
+.drivers .bar i{position:absolute;top:0;bottom:0;border-radius:2px;transition:all .25s ease}
+.drivers .v{text-align:right;font-weight:600}
+.up{color:var(--risk)} .down{color:var(--green)}
+.sheet-foot{padding:.85rem 2rem;border-top:1px solid var(--grid-major);background:rgba(14,26,43,.88);font-size:.88rem;color:var(--pencil);display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+
+svg text{font-family:var(--f);font-feature-settings:"tnum" 1}
+.chart{width:100%;height:auto;display:block}
+.facts{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:1rem 1.5rem;margin:.25rem 0 1rem}
+@media (max-width:520px){.facts{grid-template-columns:repeat(2,auto)}}
+.facts strong{display:block;font-size:1.75rem;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.facts span{font-size:.88rem;color:var(--pencil)}
+
+/* project list */
+.projects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3rem 3.5rem;margin-top:2.5rem}
+.proj h3{font-size:1.4rem;margin-bottom:.5rem}
+.proj .stack{font-size:.9rem;color:var(--pencil);margin-top:.25rem}
+.shot{margin:0 0 1.25rem;border:1px solid var(--grid-major);border-radius:4px;overflow:hidden;background:var(--sheet);aspect-ratio:16/10;position:relative}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.shot .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--faint);font-size:.9rem;text-align:center;padding:1rem;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:16px 16px}
+.toggle-row{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin:1rem 0 .5rem}
+.cmp{display:grid;grid-template-columns:9.5rem 1fr 3.5rem;gap:.6rem;align-items:center;font-size:.93rem;margin:.35rem 0}
+.cmp .track{height:10px;background:var(--grid);border-radius:5px;overflow:hidden}
+.cmp .track i{display:block;height:100%;background:var(--green);border-radius:5px;transition:width .35s ease}
+.cmp b{text-align:right}
+
+/* path */
+.path{list-style:none;margin:2.25rem 0 0;padding:0;position:relative}
+.path::before{content:"";position:absolute;left:5.25rem;top:.4rem;bottom:.4rem;width:2px;background:var(--grid-major)}
+.path li{display:grid;grid-template-columns:4.5rem 1fr;gap:2rem;padding:0 0 2rem;position:relative}
+.path li::after{content:"";position:absolute;left:4.95rem;top:.45rem;width:.75rem;height:.75rem;border-radius:50%;background:var(--paper);border:2px solid var(--green)}
+.path li.now::after{background:var(--green)}
+.path time{font-weight:700;padding-top:.05rem}
+.path h3{margin-bottom:.2rem}
+.path .where{color:var(--pencil);font-size:.95rem;margin-bottom:.5rem}
+.path details{margin-top:.25rem}
+.path summary{cursor:pointer;font-weight:500;color:var(--green);width:max-content}
+.path details ul{margin:.6rem 0 0;padding-left:1.1rem;max-width:var(--measure)}
+.path details li{display:list-item;padding:0 0 .35rem;grid-template-columns:none}
+.path details li::after{display:none}
+.draft{background:rgba(245,215,110,.1);color:#F5D76E;border:1px dashed rgba(245,215,110,.5);padding:.1rem .35rem;border-radius:3px}
+
+.outside{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem;margin-top:2rem}
+.outside h3{margin-bottom:.35rem}
+.honors{margin-top:3rem;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 3rem;max-width:52rem}
+.honors p{margin:0}
+footer{margin:6rem 0 0;padding:3rem 0 4rem;border-top:1px solid var(--grid-major)}
+footer h2{font-size:clamp(1.8rem,4vw,2.75rem);max-width:30rem}
+.cta{display:inline-block;margin-top:1.25rem;background:var(--green);color:var(--paper);text-decoration:none;padding:.8rem 1.2rem;border-radius:4px;font-weight:600}
+.cta:hover{background:var(--ink)}
+.small{font-size:.88rem;color:var(--pencil);margin-top:2.5rem}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr;gap:2rem;padding-top:2.5rem}
+  .photo{max-width:14rem;order:-1}
+  .sheet-in{grid-template-columns:1fr}
+  .controls{border-right:0;border-bottom:1px solid var(--grid-major)}
+  .projects,.outside,.honors{grid-template-columns:1fr}
+  .drivers li{grid-template-columns:8.5rem 1fr 3.5rem}
 }
-a { color: var(--accent-t); text-decoration: none; }
-a:hover { text-decoration: underline; text-underline-offset: 3px; }
-button { font: inherit; color: inherit; }
-.mono { font-family: var(--mono); }
-.wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
-::selection { background: var(--accent); color: #fff; }
-
-/* ---------- pipeline rail ---------- */
-.rail {
-  position: fixed; left: 28px; top: 50%; transform: translateY(-50%); z-index: 20;
-  display: flex; flex-direction: column; gap: 26px;
+@media (max-width:520px){
+  .path::before{left:.35rem}.path li{grid-template-columns:1fr;gap:.2rem;padding-left:1.75rem}.path li::after{left:0}
+  .readout,.controls{padding:1.25rem}
 }
-.rail::before { content: ""; position: absolute; left: 6px; top: 6px; bottom: 6px; width: 2px; background: var(--line); }
-.rail .fill { position: absolute; left: 6px; top: 6px; width: 2px; height: 0; background: var(--accent); transition: height .2s; }
-.rail a { position: relative; display: flex; align-items: center; gap: 12px; color: var(--muted); font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; }
-.rail a:hover { text-decoration: none; color: var(--ink); }
-.rail i { width: 14px; height: 14px; border-radius: 50%; background: var(--bg); border: 2px solid var(--line); transition: all .25s; flex: none; }
-.rail a.done i { background: var(--accent); border-color: var(--accent); }
-.rail a.on { color: var(--ink); }
-.rail a.on i { background: var(--bg); border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-bg); }
-.rail span { opacity: 0; transform: translateX(-4px); transition: all .2s; }
-.rail:hover span, .rail a.on span { opacity: 1; transform: none; }
-.progress { position: fixed; top: 0; left: 0; height: 3px; width: 0; background: var(--accent); z-index: 30; display: none; }
-@media (max-width: 1220px) { .rail { display: none; } .progress { display: block; } }
 
-/* ---------- top bar ---------- */
-.top { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; font: 13px var(--mono); color: var(--muted); }
-.top b { color: var(--ink); font-weight: 500; }
-.top nav { display: flex; gap: 18px; }
-.top nav a { color: var(--ink-2); }
-
-/* ---------- section scaffolding ---------- */
-section { padding: 88px 0 24px; scroll-margin-top: 24px; }
-.stage { font: 500 12px var(--mono); color: var(--accent-t); letter-spacing: .08em; text-transform: uppercase; display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
-.stage::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--line), transparent); }
-h1, h2, h3 { font-family: var(--sans); letter-spacing: -.025em; margin: 0; }
-h2 { font-size: clamp(30px, 4.2vw, 44px); line-height: 1.08; font-weight: 700; margin-bottom: 12px; }
-.sub { color: var(--ink-2); max-width: 40em; margin: 0 0 32px; font-size: 18px; }
-.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
-.hint { font: 12px var(--mono); color: var(--muted); }
-.btn {
-  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 10px;
-  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font: 500 14px var(--mono); cursor: pointer;
-  transition: transform .1s, border-color .15s, background .15s;
-}
-.btn:hover { border-color: var(--muted); text-decoration: none; }
-.btn:active { transform: translateY(1px); }
-.btn.go { background: var(--accent-btn); border-color: var(--accent-btn); color: #fff; }
-.btn.go:hover { background: #a3460f; border-color: #a3460f; }
-.btn[disabled] { opacity: .55; cursor: default; }
-.btn.pulse { animation: pulse 1.8s infinite; }
-@keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(224,102,26,.45); } 50% { box-shadow: 0 0 0 10px rgba(224,102,26,0); } }
-:focus-visible { outline: 2px solid var(--accent-t); outline-offset: 2px; }
-
-/* ---------- HERO ---------- */
-.hero { padding: 40px 0 24px; }
-.hero h1 { font-size: clamp(40px, 6.4vw, 74px); line-height: .98; font-weight: 700; letter-spacing: -.04em; }
-.hero h1 .dim { color: var(--muted); }
-.hero h1 .hl { color: var(--accent); }
-.who { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 24px 0 34px; font: 14px var(--mono); color: var(--ink-2); }
-.who span::before { content: "▸ "; color: var(--accent); }
-
-.term { overflow: hidden; }
-.term-bar { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--surface-2); font: 12.5px var(--mono); color: var(--ink-2); }
-.dots { display: flex; gap: 6px; }
-.dots i { width: 11px; height: 11px; border-radius: 50%; background: var(--line); }
-.term-bar .file { transition: color .3s; }
-.term-bar .file.loaded { color: var(--accent-t); }
-.badge { margin-left: auto; padding: 2px 9px; border-radius: 999px; font: 500 11px var(--mono); border: 1px solid var(--line); color: var(--muted); }
-.badge.run { color: var(--warn-t); border-color: var(--warn-t); }
-.badge.ok { color: var(--green-t); border-color: var(--green-t); }
-.tbl-scroll { overflow-x: auto; }
-.grid-tbl { min-width: 720px; font: 13.5px var(--mono); }
-.g-row { display: grid; grid-template-columns: 34px 1.25fr 1.7fr .8fr .8fr 1.3fr; align-items: center; border-bottom: 1px solid var(--line-soft); max-height: 60px; overflow: hidden; transition: max-height .45s ease, opacity .45s, background .3s; }
-.g-row > div { padding: 10px 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.g-row .ix { color: var(--muted); text-align: right; padding-right: 4px; }
-.g-head { color: var(--muted); font-size: 11.5px; text-transform: lowercase; background: var(--bg-deep); }
-.g-head > div { padding-top: 8px; padding-bottom: 8px; }
-.cell { border-radius: 5px; transition: background .3s, color .3s; }
-.cell.issue-typo, .cell.issue-fmt { background: var(--warn-bg); color: var(--warn-t); }
-.cell.issue-null { background: var(--red-bg); color: var(--red-t); font-style: italic; }
-.cell.fixed { color: var(--accent-t); }
-.g-row.dup { background: var(--red-bg); }
-.g-row.dup > div { color: var(--red-t); text-decoration: line-through; }
-.g-row.gone { max-height: 0; opacity: 0; border-bottom-color: transparent; }
-.log { border-top: 1px solid var(--line); background: var(--bg-deep); font: 12.5px/1.75 var(--mono); padding: 12px 16px; height: 148px; overflow-y: auto; color: var(--ink-2); }
-.log .t { color: var(--muted); margin-right: 8px; }
-.log .tag-scan { color: var(--warn-t); } .log .tag-ok { color: var(--green-t); } .log .tag-info { color: var(--accent-t); } .log .tag-err { color: var(--red-t); }
-.term-foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 14px 16px; border-top: 1px solid var(--line); }
-.term-foot .hint { margin-left: auto; }
-
-/* ---------- EXPERIENCE ---------- */
-.timeline { padding: 18px 20px 10px; margin-bottom: 16px; }
-#tl { width: 100%; display: block; }
-#tl .yr { fill: var(--muted); font: 11px var(--mono); }
-#tl .gl { stroke: var(--line-soft); }
-#tl .bar { fill: var(--accent); opacity: .38; cursor: pointer; transition: opacity .2s; }
-#tl .bar.on { opacity: 1; }
-#tl .bl { fill: var(--ink); font: 500 12px var(--sans); pointer-events: none; }
-#tl .now { stroke: var(--accent-2); stroke-dasharray: 3 3; stroke-width: 1.5; }
-#tl .nowl { fill: var(--accent2-t); font: 10.5px var(--mono); }
-.xp { display: grid; grid-template-columns: 330px 1fr; gap: 16px; }
-.xp-list { display: flex; flex-direction: column; gap: 8px; }
-.xp-item { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; cursor: pointer; transition: border-color .15s, background .15s; }
-.xp-item:hover { border-color: var(--muted); }
-.xp-item.on { border-color: var(--accent); background: linear-gradient(90deg, var(--accent-bg), var(--surface) 70%); }
-.xp-item .o { font-weight: 600; font-size: 17px; display: block; }
-.xp-item .r { color: var(--ink-2); font-size: 14px; display: block; }
-.xp-item .d { font: 11.5px var(--mono); color: var(--muted); display: block; margin-top: 4px; }
-.xp-detail { padding: 24px 26px; }
-.xp-detail h3 { font-size: 24px; }
-.xp-detail .meta { font: 12.5px var(--mono); color: var(--muted); margin: 4px 0 18px; }
-.impact { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
-.impact div { background: var(--bg-deep); border: 1px solid var(--line-soft); border-radius: 10px; padding: 10px 14px; min-width: 120px; }
-.impact b { display: block; font-size: 24px; letter-spacing: -.02em; color: var(--ink); }
-.impact span { font: 11.5px var(--mono); color: var(--muted); }
-.xp-detail ul { margin: 0; padding: 0; list-style: none; }
-.xp-detail li { position: relative; padding-left: 22px; margin: 10px 0; color: var(--ink-2); }
-.xp-detail li::before { content: "→"; position: absolute; left: 0; color: var(--accent-t); font-family: var(--mono); }
-.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
-.tag { font: 12px var(--mono); padding: 3px 9px; border-radius: 6px; background: var(--bg-deep); color: var(--ink-2); border: 1px solid var(--line-soft); }
-.fade-in { animation: fadein .35s ease; }
-@keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-
-/* ---------- PROJECT JOBS ---------- */
-.jobs { display: flex; flex-direction: column; gap: 22px; }
-.job-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 14px 18px; border-bottom: 1px solid var(--line); background: var(--surface-2); border-radius: var(--r) var(--r) 0 0; font: 12.5px var(--mono); color: var(--ink-2); }
-.job-head .name { color: var(--ink); font-weight: 500; }
-.job-head .btn { height: 32px; font-size: 12.5px; margin-left: auto; }
-.job-body { padding: 22px 24px 24px; display: grid; grid-template-columns: 1fr 1.15fr; gap: 28px; }
-.job-body h3 { font-size: 26px; margin-bottom: 8px; }
-.job-body p { color: var(--ink-2); margin: 0 0 14px; font-size: 16px; }
-.job-links { display: flex; gap: 18px; font: 500 14px var(--mono); margin-top: 16px; }
-.dag { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 16px; font: 11.5px var(--mono); }
-.dag .n { padding: 5px 9px; border-radius: 7px; border: 1px solid var(--line); color: var(--muted); background: var(--bg-deep); transition: all .25s; }
-.dag .n.active { border-color: var(--warn-t); color: var(--warn-t); background: var(--warn-bg); }
-.dag .n.done { border-color: var(--accent); color: var(--accent-t); background: var(--accent-bg); }
-.dag .a { color: var(--line); }
-.results { position: relative; background: var(--bg-deep); border: 1px solid var(--line-soft); border-radius: 12px; padding: 16px 18px; min-height: 250px; }
-.results .locked { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; border-radius: 12px; background: rgba(247,244,238,.84); backdrop-filter: blur(3px); z-index: 2; font: 13px var(--mono); color: var(--ink-2); transition: opacity .4s; text-align: center; padding: 16px; }
-.results.open .locked { opacity: 0; pointer-events: none; }
-.r-title { font-weight: 600; font-size: 15px; }
-.r-sub { font: 11.5px var(--mono); color: var(--muted); margin-bottom: 12px; }
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; padding: 3px; gap: 3px; margin-bottom: 14px; flex-wrap: wrap; }
-.seg button { border: 0; background: transparent; border-radius: 6px; padding: 5px 11px; font: 12px var(--mono); color: var(--ink-2); cursor: pointer; }
-.seg button.on { background: var(--surface-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
-.meter { margin: 8px 0 14px; }
-.meter .lab { display: flex; justify-content: space-between; font-size: 13.5px; color: var(--ink-2); margin-bottom: 5px; }
-.meter .lab b { font: 600 14px var(--mono); color: var(--ink); }
-.meter .trk { height: 12px; background: var(--surface); border-radius: 4px; overflow: hidden; }
-.meter .val { height: 100%; width: 0; background: var(--accent); border-radius: 0 4px 4px 0; transition: width .8s cubic-bezier(.2,.8,.2,1); }
-.meter .val.alt { background: var(--accent-2); }
-.note { font: 12px var(--mono); color: var(--muted); margin-top: 6px; }
-.note b { color: var(--accent2-t); font-weight: 500; }
-
-.api { display: grid; grid-template-columns: 150px 1fr; gap: 12px; }
-.api-list { display: flex; flex-direction: column; gap: 5px; }
-.api-list button { text-align: left; border: 1px solid transparent; background: transparent; border-radius: 7px; padding: 6px 8px; font: 12px var(--mono); color: var(--ink-2); cursor: pointer; }
-.api-list button.on { border-color: var(--line); background: var(--surface); color: var(--ink); }
-.api-list .m { display: inline-block; width: 38px; font-weight: 700; font-size: 10.5px; }
-.m.post { color: var(--accent2-t); } .m.get { color: var(--accent-t); }
-.api-doc { font-size: 14px; color: var(--ink-2); }
-.api-doc pre { margin: 10px 0 0; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line-soft); border-radius: 8px; font: 11.5px/1.6 var(--mono); color: var(--ink); white-space: pre-wrap; word-break: break-word; }
-
-#clvChart { width: 100%; display: block; }
-#clvChart .lbl { fill: var(--ink-2); font: 12px var(--sans); }
-#clvChart .v { fill: var(--ink); font: 500 11px var(--mono); }
-#clvChart .gl { stroke: var(--line-soft); }
-#clvChart .ax { fill: var(--muted); font: 10.5px var(--mono); }
-#clvChart rect.b { transition: width .7s cubic-bezier(.2,.8,.2,1), opacity .2s; cursor: pointer; }
-.stats3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-.stats3 div { background: var(--surface); border-radius: 8px; padding: 8px 10px; font: 11px var(--mono); color: var(--muted); }
-.stats3 b { display: block; font-size: 18px; color: var(--ink); }
-
-/* ---------- SERVE / impact ---------- */
-.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-.kpi { padding: 18px 18px 16px; position: relative; overflow: hidden; }
-.kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); }
-.kpi:nth-child(even)::before { background: var(--accent-2); }
-.kpi .v { font-size: 36px; font-weight: 700; letter-spacing: -.03em; line-height: 1.05; font-variant-numeric: tabular-nums; }
-.kpi .l { color: var(--ink-2); font-size: 14px; margin-top: 4px; }
-.kpi .s { font: 11px var(--mono); color: var(--muted); margin-top: 8px; }
-.alerts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 12px; }
-.alert { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; }
-.alert .ic { font: 700 13px var(--mono); color: var(--accent-t); border: 1px solid var(--accent); border-radius: 7px; padding: 3px 7px; flex: none; }
-.alert .ic.edu { color: var(--accent2-t); border-color: var(--accent-2); }
-.alert b { display: block; }
-.alert span { color: var(--ink-2); font-size: 14.5px; }
-
-/* ---------- QUERY console ---------- */
-.console { display: grid; grid-template-columns: 220px 1fr; overflow: hidden; }
-.schema { border-right: 1px solid var(--line); padding: 16px; background: var(--surface-2); font: 12px/1.7 var(--mono); }
-.schema h4 { margin: 0 0 8px; font: 500 11px var(--mono); color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
-.schema details { margin-bottom: 4px; }
-.schema summary { cursor: pointer; color: var(--accent-t); list-style: none; }
-.schema summary::before { content: "▸ "; color: var(--muted); }
-.schema details[open] summary::before { content: "▾ "; }
-.schema .col { padding-left: 16px; color: var(--ink-2); cursor: pointer; display: block; border: 0; background: none; font: inherit; text-align: left; }
-.schema .col:hover { color: var(--ink); }
-.schema .col em { color: var(--muted); font-style: normal; }
-.qmain { min-width: 0; display: flex; flex-direction: column; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 14px 16px 0; }
-.chip { border: 1px solid var(--line); background: var(--bg-deep); border-radius: 999px; padding: 4px 11px; font: 12px var(--mono); color: var(--ink-2); cursor: pointer; }
-.chip:hover { color: var(--ink); border-color: var(--muted); }
-.editor { position: relative; margin: 12px 16px 0; }
-.editor textarea {
-  width: 100%; min-height: 104px; resize: vertical; border-radius: 10px; border: 1px solid var(--line);
-  background: var(--bg-deep); color: var(--ink); font: 13.5px/1.6 var(--mono); padding: 12px 14px; outline: none;
-}
-.editor textarea:focus { border-color: var(--accent); }
-.qbar { display: flex; align-items: center; gap: 12px; padding: 10px 16px; }
-.qbar .hint { margin-left: auto; }
-.qout { border-top: 1px solid var(--line); padding: 14px 16px 18px; min-height: 160px; }
-.qstat { font: 12px var(--mono); color: var(--muted); margin-bottom: 10px; }
-.qstat .ok { color: var(--green-t); } .qstat .err { color: var(--red-t); }
-.rtable-wrap { overflow-x: auto; }
-.rtable { border-collapse: collapse; font: 12.5px var(--mono); width: 100%; }
-.rtable th { text-align: left; color: var(--muted); font-weight: 500; padding: 6px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-.rtable td { padding: 7px 12px; border-bottom: 1px solid var(--line-soft); color: var(--ink); vertical-align: top; }
-.rtable td.num { color: var(--accent2-t); text-align: right; }
-.qchart { margin-top: 14px; }
-.qchart svg { width: 100%; display: block; }
-.qchart .lbl { fill: var(--ink-2); font: 12px var(--mono); }
-.qchart .v { fill: var(--ink); font: 500 11px var(--mono); }
-
-/* ---------- OUTPUT ---------- */
-.final { padding: 30px 28px; }
-.final .q { font: 13px var(--mono); color: var(--muted); margin-bottom: 14px; }
-.final .row { font: 500 clamp(14px, 2.1vw, 19px)/1.7 var(--mono); color: var(--ink); min-height: 5.2em; white-space: pre-wrap; word-break: break-word; }
-.final .row .k { color: var(--accent-t); } .final .row .s { color: var(--accent2-t); }
-.caret { display: inline-block; width: .55em; height: 1.1em; background: var(--accent-t); vertical-align: -.18em; animation: blink 1s steps(1) infinite; }
-@keyframes blink { 50% { opacity: 0; } }
-.cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
-footer { padding: 60px 0 40px; font: 12px var(--mono); color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-footer b { color: var(--green-t); font-weight: 500; }
-
-.tip { position: fixed; pointer-events: none; z-index: 50; opacity: 0; transition: opacity .1s; background: var(--ink); color: var(--bg); font: 12px/1.45 var(--sans); padding: 7px 10px; border-radius: 8px; max-width: 240px; }
-.tip .m { font-family: var(--mono); font-size: 11px; opacity: .8; }
-
-/* ---------- responsive ---------- */
-@media (max-width: 900px) {
-  .xp, .job-body, .console { grid-template-columns: 1fr; }
-  .kpis { grid-template-columns: repeat(2, 1fr); }
-  .alerts { grid-template-columns: 1fr; }
-  .schema { border-right: 0; border-bottom: 1px solid var(--line); }
-  .api { grid-template-columns: 1fr; }
-  .api-list { flex-direction: row; flex-wrap: wrap; }
-  .top nav { display: none; }
-}
-@media (max-width: 480px) {
-  .wrap { padding: 0 16px; }
-  body { font-size: 16px; }
-  .kpi .v { font-size: 28px; }
-  .job-body { padding: 18px 16px; }
-  .term-foot .hint { margin-left: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
-}
+/* hiring study */
+.guess{display:grid;gap:.5rem}
+.guess button{font:inherit;text-align:left;padding:.75rem .9rem;border:1px solid var(--grid-major);background:var(--paper);color:var(--ink);border-radius:4px;cursor:pointer}
+.guess button:hover{border-color:var(--pencil)}
+.guess button[aria-pressed="true"]{border-color:var(--green);box-shadow:inset 3px 0 0 var(--green)}
+.reveal[hidden]{display:none}
+.waiting{color:var(--pencil);font-size:1.1rem;max-width:26rem}
+.pair{display:grid;grid-template-columns:9.5rem 1fr 3rem;gap:.6rem;align-items:center;font-size:.93rem;margin:.4rem 0}
+.pair .track{height:12px;background:var(--grid-major);border-radius:6px;overflow:hidden}
+.pair .track i{display:block;height:100%;border-radius:6px;transition:width .35s ease}
+.pair b{text-align:right}
 </style>
 </head>
 <body>
-<div class="progress" id="progress"></div>
-<nav class="rail" id="rail" aria-label="Page sections">
-  <div class="fill" id="railFill"></div>
-  <a href="#extract" data-s="extract"><i></i><span>extract</span></a>
-  <a href="#transform" data-s="transform"><i></i><span>transform</span></a>
-  <a href="#load" data-s="load"><i></i><span>load</span></a>
-  <a href="#serve" data-s="serve"><i></i><span>serve</span></a>
-  <a href="#query" data-s="query"><i></i><span>query</span></a>
-  <a href="#output" data-s="output"><i></i><span>output</span></a>
-</nav>
-
 <div class="wrap">
-  <div class="top">
-    <span><b>kriday</b>@pipeline:~$</span>
-    <nav><a href="#transform">experience</a><a href="#load">projects</a><a href="#query">query me</a><a href="#output">contact</a></nav>
+
+<header class="top">
+  <b>Kriday Kallalathil</b>
+  <nav aria-label="Sections">
+    <a href="#churn">Churn model</a>
+    <a href="#hiring">Hiring study</a>
+    <a href="#work">Projects</a>
+    <a href="#path">Path</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <div>
+    <h1>Kriday Kallalathil<span>Data engineer, Atlanta</span></h1>
+    <p class="lede">I trained as a mechanical engineer, then moved into data. I build pipelines that move data reliably, and models I can explain to the people who use them.</p>
+    <span class="status">Finishing my M.S. at Georgia State in December 2026. Open to full-time data engineering and data science roles.</span>
+    <div class="links">
+      <a href="mailto:kkriday02@gmail.com">kkriday02@gmail.com</a>
+      <a href="https://www.linkedin.com/in/kriday-kallalathil">LinkedIn</a>
+      <a href="https://github.com/kkriday">GitHub</a>
+    </div>
   </div>
-
-  <!-- ============ 01 EXTRACT ============ -->
-  <section class="hero" id="extract" data-stage>
-    <div class="stage">01 · extract</div>
-    <h1><span class="dim">Every résumé is messy data.</span><br>Here's mine. <span class="hl">Run the pipeline.</span></h1>
-    <div class="who">
-      <span>Kriday Kallalathil</span>
-      <span>Data Engineer</span>
-      <span>M.S. Data Science, Georgia State · Dec 2026</span>
-      <span>Atlanta, GA</span>
-    </div>
-
-    <div class="panel term">
-      <div class="term-bar">
-        <div class="dots"><i></i><i></i><i></i></div>
-        <span class="file" id="fileName">raw/kriday_experience.csv</span>
-        <span class="badge" id="badge">idle</span>
-      </div>
-      <div class="tbl-scroll"><div class="grid-tbl" id="rawTbl"></div></div>
-      <div class="log" id="log" aria-live="polite"></div>
-      <div class="term-foot">
-        <button class="btn go pulse" id="runBtn">▶ run pipeline</button>
-        <span class="hint" id="runHint">5 raw rows · validate → dedup → standardize → fill → load</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ 02 TRANSFORM ============ -->
-  <section id="transform" data-stage>
-    <div class="stage">02 · transform</div>
-    <h2>Three clean rows. Each one has a story.</h2>
-    <p class="sub">From Accenture to Chubb, each role moved me further into data. Select one to see what I built there.</p>
-    <div class="panel timeline"><svg id="tl" aria-label="Timeline of roles"></svg></div>
-    <div class="xp">
-      <div class="xp-list" id="xpList" role="tablist" aria-label="Roles"></div>
-      <div class="panel xp-detail" id="xpDetail" role="tabpanel"></div>
-    </div>
-  </section>
-
-  <!-- ============ 03 LOAD ============ -->
-  <section id="load" data-stage>
-    <div class="stage">03 · load</div>
-    <h2>Three projects. Each one is a job you can run.</h2>
-    <p class="sub">Run a job to watch its pipeline execute, then explore the results. All numbers come from the repos.</p>
-
-    <div class="jobs">
-      <!-- DAIS -->
-      <article class="panel job" data-job="dais">
-        <div class="job-head"><span class="name">job: dais_rag</span><span>retrieval · generative AI · eval</span><span class="badge" data-badge>idle</span><button class="btn go" data-run>▶ run</button></div>
-        <div class="job-body">
-          <div>
-            <div class="dag" data-dag="extract|chunk|embed|BM25 + semantic|RRF fuse|Llama 3.1|LLM judge"></div>
-            <h3>DAIS: Document-driven Agentic Intelligence System</h3>
-            <p>Ask a question about a long corporate report and get an answer with page-level citations. Behind it: hybrid BM25 + vector search over 815 passages, Reciprocal Rank Fusion, and a local Llama 3.1 that answers only from what it retrieved. No data leaves the machine.</p>
-            <p>Adding exact keyword matching to semantic search took a question about "Scope 2 market-based" emissions from <b>33%</b> to <b>100%</b> recall.</p>
-            <div class="tags"><span class="tag">pgvector</span><span class="tag">rank-bm25</span><span class="tag">sentence-transformers</span><span class="tag">Ollama</span><span class="tag">Streamlit</span><span class="tag">Docker</span><span class="tag">GitLab CI</span></div>
-            <div class="job-links"><a href="https://github.com/kkriday/dais-rag-project" target="_blank" rel="noopener">code →</a><a href="https://github.com/kkriday/dais-rag-project/blob/main/TECHNICAL_REPORT.md" target="_blank" rel="noopener">technical report →</a></div>
-          </div>
-          <div class="results">
-            <div class="locked"><span>results not loaded</span><button class="btn go" data-run>▶ run job</button></div>
-            <div class="r-title">Try the retrieval strategies</div>
-            <div class="r-sub">100-question eval set</div>
-            <div class="seg" role="group" aria-label="Retrieval strategy">
-              <button data-mode="sem">semantic only</button>
-              <button data-mode="hyb" class="on">hybrid + RRF + expansion</button>
-            </div>
-            <div class="meter"><div class="lab"><span>Avg keyword recall</span><b data-out="recall">78.0%</b></div><div class="trk"><div class="val" data-bar="recall"></div></div></div>
-            <div class="meter"><div class="lab"><span>"Scope 2 market-based" question</span><b data-out="scope">100%</b></div><div class="trk"><div class="val alt" data-bar="scope"></div></div></div>
-            <div class="r-title" style="margin-top:18px">LLM-judge scores <span class="hint">/ 5</span></div>
-            <div class="meter"><div class="lab"><span>Answer relevance</span><b>4.91</b></div><div class="trk"><div class="val" data-judge="98.2"></div></div></div>
-            <div class="meter"><div class="lab"><span>Faithfulness to sources</span><b>4.51</b></div><div class="trk"><div class="val" data-judge="90.2"></div></div></div>
-            <div class="meter" style="margin-bottom:0"><div class="lab"><span>Context relevance</span><b>4.50</b></div><div class="trk"><div class="val" data-judge="90"></div></div></div>
-          </div>
-        </div>
-      </article>
-
-      <!-- CustomerLens -->
-      <article class="panel job" data-job="lens">
-        <div class="job-head"><span class="name">job: customer_lens</span><span>data quality · API · RAG</span><span class="badge" data-badge>idle</span><button class="btn go" data-run>▶ run</button></div>
-        <div class="job-body">
-          <div>
-            <div class="dag" data-dag="ingest|infer schema|profile|clean|TF-IDF index|ask|eval"></div>
-            <h3>CustomerLens</h3>
-            <p>Give it messy customer CSVs. It infers the schema, profiles data quality (nulls, duplicates, per-column stats), cleans the data, and then answers questions about it through a REST API. Every answer cites ticket IDs, so you can check where it came from.</p>
-            <p>It's built like production code: a pytest suite, ruff + pytest + Docker build in CI, and an LLM backend you can swap that falls back safely when the model call fails.</p>
-            <div class="tags"><span class="tag">FastAPI</span><span class="tag">pandas</span><span class="tag">typer</span><span class="tag">pytest</span><span class="tag">GitHub Actions</span><span class="tag">Docker</span></div>
-            <div class="job-links"><a href="https://github.com/kkriday/customer-lens" target="_blank" rel="noopener">code →</a></div>
-          </div>
-          <div class="results">
-            <div class="locked"><span>API not started</span><button class="btn go" data-run>▶ start service</button></div>
-            <div class="r-title">Explore the API</div>
-            <div class="r-sub">localhost:8000 · select an endpoint</div>
-            <div class="api">
-              <div class="api-list" id="apiList"></div>
-              <div class="api-doc" id="apiDoc"></div>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <!-- CLV -->
-      <article class="panel job" data-job="clv">
-        <div class="job-head"><span class="name">job: clv_model</span><span>machine learning · regression</span><span class="badge" data-badge>idle</span><button class="btn go" data-run>▶ run</button></div>
-        <div class="job-body">
-          <div>
-            <div class="dag" data-dag="load 9,134 rows|log1p target|features|train ×5|5-fold CV|GridSearch"></div>
-            <h3>Customer lifetime value in auto insurance</h3>
-            <p>How much is a policyholder worth over the whole relationship? I trained five models on 9,134 customers, cross-validated them, and tuned the top two. The result decides how much an insurer can spend to win or keep each customer.</p>
-            <p>The tuned Random Forest explains <b>91%</b> of the variance in log CLV. Monthly premium was the strongest driver, which turned into segment-level retention guidance.</p>
-            <div class="tags"><span class="tag">scikit-learn</span><span class="tag">XGBoost</span><span class="tag">pandas</span><span class="tag">GridSearchCV</span></div>
-            <div class="job-links"><a href="https://github.com/kkriday/Predicting-Customer-Lifetime-Value-in-Auto-Insurance" target="_blank" rel="noopener">code →</a></div>
-          </div>
-          <div class="results">
-            <div class="locked"><span>models not trained</span><button class="btn go" data-run>▶ train models</button></div>
-            <div class="r-title">Model leaderboard</div>
-            <div class="r-sub">held-out test set · log-CLV · click a model</div>
-            <svg id="clvChart" viewBox="0 0 400 170"></svg>
-            <div class="stats3" id="clvStats"></div>
-          </div>
-        </div>
-      </article>
-    </div>
-  </section>
-
-  <!-- ============ 04 SERVE ============ -->
-  <section id="serve" data-stage>
-    <div class="stage">04 · serve</div>
-    <h2>Metrics from real systems.</h2>
-    <p class="sub">Numbers from production pipelines and research work, not tutorials.</p>
-    <div class="kpis" id="kpis">
-      <div class="panel kpi"><div class="v" data-count="99.9" data-dec="1" data-suf="%">0</div><div class="l">pipeline uptime</div><div class="s">AWS EC2 · S3 · Lambda · SQS · Accenture</div></div>
-      <div class="panel kpi"><div class="v" data-count="40" data-pre="−" data-suf="%">0</div><div class="l">release cycle time</div><div class="s">GitLab CI/CD rollout · Accenture</div></div>
-      <div class="panel kpi"><div class="v" data-count="100" data-suf="K+">0</div><div class="l">daily records, SQL tuned</div><div class="s">50+ complex queries optimized</div></div>
-      <div class="panel kpi"><div class="v" data-count="7">0</div><div class="l">enterprise APIs auto-validated</div><div class="s">Claude-powered testing agent · Chubb</div></div>
-      <div class="panel kpi"><div class="v" data-count="0.88" data-dec="2">0</div><div class="l">ROC-AUC, fraud model</div><div class="s">SHAP explained · Mercedes-Benz USA</div></div>
-      <div class="panel kpi"><div class="v" data-count="82" data-suf="%">0</div><div class="l">fraud recall</div><div class="s">7,000+ record datasets</div></div>
-      <div class="panel kpi"><div class="v" data-count="78" data-suf="%">0</div><div class="l">retrieval recall</div><div class="s">up from 74.68% · hybrid RRF</div></div>
-      <div class="panel kpi"><div class="v" data-count="4.11" data-dec="2">0</div><div class="l">GPA, M.S. Data Science</div><div class="s">Georgia State University</div></div>
-    </div>
-    <div class="alerts">
-      <div class="panel alert"><span class="ic">1ST</span><div><b>AI for Good Hackathon: 1st place</b><span>Travelers Insurance</span></div></div>
-      <div class="panel alert"><span class="ic">★</span><div><b>Excellence Award, Accenture</b><span>For data engineering workflows that reduced production data risk</span></div></div>
-      <div class="panel alert"><span class="ic edu">M.S.</span><div><b>Data Science &amp; Analytics, Georgia State</b><span>J. Mack Robinson College of Business · Dec 2026 · GPA 4.11</span></div></div>
-      <div class="panel alert"><span class="ic edu">B.E.</span><div><b>Mechanical Engineering</b><span>Sri Ramakrishna Engineering College · 2019 – 2023</span></div></div>
-    </div>
-  </section>
-
-  <!-- ============ 05 QUERY ============ -->
-  <section id="query" data-stage>
-    <div class="stage">05 · query</div>
-    <h2>Don't skim me. Query me.</h2>
-    <p class="sub">This is a real SQLite database running in your browser. Click a preset, or write your own SQL. <span class="mono" style="font-size:14px;color:var(--muted)">⌘/Ctrl + Enter to run.</span></p>
-    <div class="panel console">
-      <aside class="schema" id="schema"><h4>schema · kriday.db</h4></aside>
-      <div class="qmain">
-        <div class="chips" id="chips"></div>
-        <div class="editor"><textarea id="sql" spellcheck="false" aria-label="SQL query"></textarea></div>
-        <div class="qbar"><button class="btn go" id="qRun">▶ run query</button><span class="hint" id="engine">loading SQLite engine…</span></div>
-        <div class="qout" id="qOut" aria-live="polite"><div class="qstat">results appear here</div></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ 06 OUTPUT ============ -->
-  <section id="output" data-stage>
-    <div class="stage">06 · output</div>
-    <h2>Pipeline complete. One insight returned.</h2>
-    <div class="panel final">
-      <div class="q">SELECT * FROM candidates WHERE fit = 'data_engineer' AND available &gt;= '2026-12' LIMIT 1;</div>
-      <div class="row" id="finalRow"></div>
-      <div class="cta">
-        <a class="btn go" href="mailto:kkriday02@gmail.com">✉ kkriday02@gmail.com</a>
-        <a class="btn" href="https://www.linkedin.com/in/kriday-kallalathil" target="_blank" rel="noopener">LinkedIn</a>
-        <a class="btn" href="https://github.com/kkriday" target="_blank" rel="noopener">GitHub</a>
-      </div>
-    </div>
-  </section>
-
-  <footer>
-    <span>© <span id="yr"></span> Kriday Kallalathil</span>
-    <span>last run: <b>✓ success</b> · hand-built in HTML, CSS, SVG &amp; SQLite (WASM)</span>
-  </footer>
 </div>
-<div class="tip" id="tip" role="tooltip"></div>
+
+<!-- CHURN DEMO -->
+<section id="churn">
+  <div class="prose">
+    <h2>Would this customer cancel?</h2>
+    <p>This is the logistic regression from my telecom churn project, running in your browser with its real weights. Describe a customer and watch the risk change. Then see which answers moved it most.</p>
+  </div>
+  <div class="sheet">
+    <div class="sheet-in">
+      <form class="controls" id="churnForm" onsubmit="return false" aria-label="Customer details">
+        <div class="field"><span class="lab" id="l-contract">Contract</span><div class="seg" data-key="Contract" role="group" aria-labelledby="l-contract"></div></div>
+        <div class="field"><label for="tenure">Months as a customer <output id="tenureOut"></output></label><input id="tenure" type="range" min="0" max="72" value="6"></div>
+        <div class="field"><label for="monthly">Monthly bill <output id="monthlyOut"></output></label><input id="monthly" type="range" min="18" max="119" value="95"></div>
+        <div class="field"><span class="lab" id="l-internet">Internet</span><div class="seg" data-key="InternetService" role="group" aria-labelledby="l-internet"></div></div>
+        <div class="field"><span class="lab" id="l-pay">Pays by</span><div class="seg" data-key="PaymentMethod" role="group" aria-labelledby="l-pay"></div></div>
+        <div class="field"><span class="lab" id="l-tech">Has tech support</span><div class="seg" data-key="TechSupport" role="group" aria-labelledby="l-tech"></div></div>
+        <div class="field"><span class="lab" id="l-sec">Has online security</span><div class="seg" data-key="OnlineSecurity" role="group" aria-labelledby="l-sec"></div></div>
+        <div class="field" style="margin-bottom:0"><span class="lab" id="l-dep">Has dependents</span><div class="seg" data-key="Dependents" role="group" aria-labelledby="l-dep"></div></div>
+      </form>
+      <div class="readout" aria-live="polite">
+        <div class="big" id="churnP">0%</div>
+        <p class="verdict" id="churnVerdict"></p>
+        <div class="meter" aria-hidden="true"><i id="churnBar"></i><b style="left:41%"></b></div>
+        <div class="meter-scale" aria-hidden="true"><span>0%</span><span>Call threshold 41%</span><span>100%</span></div>
+        <h3 style="margin-top:1.75rem">What moved the risk</h3>
+        <p class="note" style="margin:.2rem 0 0">Each bar shows how much that answer changes the risk compared with the most common customer in the data.</p>
+        <ul class="drivers" id="drivers"></ul>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <span>Trained on 5,634 customers, tested on 1,409 it never saw. Test ROC-AUC 0.845, level with XGBoost and LightGBM, so I shipped the model people can read.</span>
+      <a href="https://github.com/kkriday/Telco-Churn-Prediction">Read the code</a>
+    </div>
+  </div>
+</section>
+
+<!-- CAMPAIGN -->
+<section id="campaign">
+  <div class="prose">
+    <h2>Who is worth a retention offer?</h2>
+    <p>A good model is only useful once you decide who to contact. These are the model's real scores for the 1,409 test customers. Change what an offer costs and how often it works, and the best cutoff moves with it.</p>
+  </div>
+  <div class="sheet">
+    <div class="sheet-in">
+      <form class="controls" onsubmit="return false" aria-label="Campaign assumptions">
+        <div class="field"><label for="cost">Cost of one offer <output id="costOut"></output></label><input id="cost" type="range" min="5" max="200" step="5" value="50"></div>
+        <div class="field"><label for="save">Churners the offer keeps <output id="saveOut"></output></label><input id="save" type="range" min="5" max="70" step="5" value="30"></div>
+        <div class="field"><label for="months">Months of revenue saved <output id="monthsOut"></output></label><input id="months" type="range" min="3" max="24" step="1" value="12"></div>
+        <p class="note">My project's defaults: $50 per offer, 30% of churners kept, 12 months saved. They're assumptions, which is why you can change them.</p>
+      </form>
+      <div class="readout" aria-live="polite">
+        <div class="facts">
+          <div><strong id="cBest"></strong><span>best cutoff here</span></div>
+          <div><strong id="cValue"></strong><span>net value at that cutoff</span></div>
+          <div><strong id="cContacts"></strong><span>customers contacted</span></div>
+          <div><strong id="cAll"></strong><span>if you offer everyone</span></div>
+        </div>
+        <svg class="chart" id="campaignChart" viewBox="0 0 640 280" role="img" aria-label="Net campaign value by risk cutoff"></svg>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <span>A saved churner is worth their monthly bill times months saved, minus the offer. An offer to someone who'd have stayed is pure cost.</span>
+      <a href="https://github.com/kkriday/Telco-Churn-Prediction#campaign-value">See the analysis</a>
+    </div>
+  </div>
+</section>
+
+<!-- CLV -->
+<section id="clv">
+  <div class="prose">
+    <h2>The insurance target that was mostly a formula</h2>
+    <p>In my customer lifetime value project, I found that CLV in the data is almost a monthly premium times a multiplier set by the number of policies. That one finding changed the whole analysis. Pick a customer and see where the model is sure and where it isn't.</p>
+  </div>
+  <div class="sheet">
+    <div class="sheet-in">
+      <form class="controls" onsubmit="return false" aria-label="Policyholder">
+        <div class="field"><label for="prem">Monthly premium <output id="premOut"></output></label><input id="prem" type="range" min="61" max="298" value="93"></div>
+        <div class="field"><span class="lab" id="l-pol">Number of policies</span><div class="seg" id="polSeg" role="group" aria-labelledby="l-pol"></div></div>
+        <p class="note">Multipliers learned from 7,307 training customers: 39 for one policy, 120 for two, 78 for three or more.</p>
+      </form>
+      <div class="readout" aria-live="polite">
+        <div class="big" id="clvV"></div>
+        <p class="verdict" id="clvRange"></p>
+        <svg class="chart" id="clvChart" viewBox="0 0 640 210" role="img" aria-label="Share of customers versus share of model error by number of policies"></svg>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <span>Random Forest, test R² 0.91 on log CLV. Intervals are split-conformal, calibrated per policy tier, 80% coverage target.</span>
+      <a href="https://github.com/kkriday/Predicting-Customer-Lifetime-Value-in-Auto-Insurance">Read the code</a>
+    </div>
+  </div>
+</section>
+
+<!-- HIRING STUDY -->
+<section id="hiring">
+  <div class="prose">
+    <h2>Is one more internship worth it?</h2>
+    <p>I'm job hunting too, so I made it my data mining project. I compiled the public career histories of 69 recent data and tech graduates, kept 56 that fit the study (42 hired, 14 still searching), and modeled the months from graduation to a first job. Everyone stays anonymous. Only totals appear here.</p>
+  </div>
+  <div class="sheet">
+    <div class="sheet-in">
+      <form class="controls" onsubmit="return false" aria-label="Your guess">
+        <div class="field"><span class="lab" id="l-guess">Guess first. Does each extra internship get people hired sooner?</span>
+          <div class="guess" role="group" aria-labelledby="l-guess">
+            <button type="button" data-g="yes" aria-pressed="false">Yes, always</button>
+            <button type="button" data-g="no" aria-pressed="false">No, it doesn't matter</button>
+            <button type="button" data-g="dep" aria-pressed="false">It depends on something else</button>
+          </div>
+        </div>
+        <div class="field reveal" id="titleField" hidden><span class="lab" id="l-title">Had they held a data job title before?</span>
+          <div class="seg" id="titleSeg" role="group" aria-labelledby="l-title"><button type="button" data-t="yes" aria-pressed="true">Yes</button><button type="button" data-t="no" aria-pressed="false">No</button></div>
+        </div>
+      </form>
+      <div class="readout" aria-live="polite">
+        <p class="waiting" id="hWait">Pick an answer to see what the data says.</p>
+        <div class="reveal" id="hReveal" hidden>
+          <p class="verdict" id="hVerdict" style="margin-top:0"></p>
+          <div class="big" id="hBig"></div>
+          <p class="verdict" id="hSub"></p>
+          <h3 style="margin-top:1.5rem">Hired so far, among people who'd held a data title</h3>
+          <div class="pair"><span>2 or more internships</span><span class="track"><i style="width:81%;background:var(--green)"></i></span><b>81%</b></div>
+          <div class="pair"><span>0 or 1 internship</span><span class="track"><i style="width:52%;background:var(--faint)"></i></span><b>52%</b></div>
+          <h3 style="margin-top:1.75rem">How much to trust it</h3>
+          <div class="facts" style="margin-top:.5rem">
+            <div><strong>4.5 mo</strong><span>median time to hire</span></div>
+            <div><strong>p = 0.03</strong><span>for the internship effect</span></div>
+            <div><strong>14</strong><span>people in the smaller group</span></div>
+            <div><strong>&minus;0.27</strong><span>forest R&sup2; on unseen people</span></div>
+          </div>
+          <p class="note">The pattern held up under cross-validation, but no model beat simply guessing the average time. Treat it as a lead to test with more data, not a rule.</p>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-foot">
+      <span>Linear regression with an internships &times; prior data title interaction. Adding it raised adjusted R&sup2; by 0.105 and cross-validated R&sup2; by 0.114.</span>
+      <span>Data mining course project, Fall 2026</span>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="work">
+  <div class="prose">
+    <h2>Two more things I built</h2>
+  </div>
+  <div class="projects">
+    <article class="proj">
+      <h3>DAIS (Document-driven Agentic Intelligence System)</h3>
+      <p>Ask a long corporate report a question and get an answer with page citations. It mixes keyword search (BM25) with vector search over 815 passages, fuses them with Reciprocal Rank Fusion, and answers with a local Llama 3.1. Nothing leaves the machine.</p>
+      <p class="muted" style="margin-bottom:.25rem">What adding keyword search changed:</p>
+      <div class="toggle-row"><div class="seg" id="daisSeg" role="group" aria-label="Retrieval method"><button type="button" data-m="sem" aria-pressed="true">First version: vector search</button><button type="button" data-m="hyb" aria-pressed="false">Final: hybrid search</button></div></div>
+      <div class="cmp"><span>"UN SDGs" question</span><span class="track"><i id="dSdg"></i></span><b id="dSdgV"></b></div>
+      <div class="cmp"><span>"Scope 2" question</span><span class="track"><i id="dS2"></i></span><b id="dS2V"></b></div>
+      <div class="cmp"><span>Average recall</span><span class="track"><i id="dAvg"></i></span><b id="dAvgV"></b></div>
+      <p class="note">Keyword recall per answer. The first version was scored on 50 questions, the final on 100.</p>
+      <p class="stack">pgvector, rank-bm25, sentence-transformers, Ollama, Streamlit, Docker</p>
+      <p><a href="https://github.com/kkriday/dais-rag-project">Code</a> &nbsp; <a href="https://github.com/kkriday/dais-rag-project/blob/main/TECHNICAL_REPORT.md">Technical report</a></p>
+    </article>
+    <article class="proj">
+      <h3>CustomerLens</h3>
+      <p>Hand it messy customer CSVs. It infers the schema, profiles data quality (nulls, duplicates, per-column stats), cleans the data, then answers questions through a REST API. Every answer cites the ticket IDs it came from.</p>
+      <p>I built it the way I'd want production code: a pytest suite, lint, tests and a Docker build on every push, and an LLM backend you can swap that fails safely when the model call breaks.</p>
+      <p class="stack">FastAPI, pandas, typer, pytest, GitHub Actions, Docker</p>
+      <p><a href="https://github.com/kkriday/customer-lens">Code</a></p>
+    </article>
+  </div>
+</section>
+
+<!-- PATH -->
+<section id="path">
+  <div class="prose">
+    <h2>How I got here</h2>
+    <p class="muted">Open any job to see what I did there.</p>
+  </div>
+  <ol class="path">
+    <li><time>2019</time><div>
+      <h3>Mechanical engineering</h3>
+      <p class="where">Sri Ramakrishna Engineering College, B.E., 2019 to 2023</p>
+      <p class="prose">I grew up in Kannur, a small town in Kerala. A programming elective in my degree is where I first liked computing more than machines.</p>
+    </div></li>
+    <li><time>2024</time><div>
+      <h3>Associate Software Engineer, Accenture</h3>
+      <p class="where">India, March 2024 to July 2025</p>
+      <details><summary>What I did</summary><ul>
+        <li>Designed AWS data pipelines (EC2, S3, Lambda, SQS) for enterprise clients, with automated failure recovery that held uptime at 99.9%.</li>
+        <li>Tuned 50+ complex SQL queries over 100K+ daily records in regulated environments.</li>
+        <li>Rolled out GitLab CI/CD and cut release cycle time by 40%. Received Accenture's Excellence Award.</li>
+      </ul></details>
+    </div></li>
+    <li><time>2025</time><div>
+      <h3>M.S. Data Science and Analytics, Georgia State</h3>
+      <p class="where">J. Mack Robinson College of Business, GPA 4.11. Also Research Assistant with Mercedes-Benz USA, August 2025 to May 2026</p>
+      <details><summary>What I did at Mercedes-Benz USA</summary><ul>
+        <li>Designed a hybrid BM25, semantic and RRF retrieval pipeline for a generative AI Q&amp;A system. Multi-query expansion raised recall from 74.68% to 78.0%.</li>
+        <li>Built Python and R ETL pipelines over 10,000+ records and trained fraud classifiers with SHAP explanations: 82% recall, 0.88 ROC-AUC.</li>
+        <li>Built Power BI and Tableau dashboards that turned model output into decisions.</li>
+      </ul></details>
+    </div></li>
+    <li><time>2026</time><div>
+      <h3>Data Engineering Intern, Chubb</h3>
+      <p class="where">Jersey City, June to August 2026</p>
+      <details><summary>What I did</summary><ul>
+        <li>Built a Python testing agent on the Anthropic Claude API that validates 7 enterprise APIs automatically, tightening data-quality checks across MDM and ETL pipelines.</li>
+        <li>Migrated enterprise data from SQL Server to Snowflake and validated integrity across the onboarding pipeline.</li>
+        <li>Automated Informatica MDM workflow orchestration and set up GitLab CI/CD for the validation tools.</li>
+      </ul></details>
+    </div></li>
+    <li class="now"><time>Now</time><div>
+      <h3>Finishing my degree, December 2026</h3>
+      <p class="where">Teaching Assistant for Python Programming for Data Analysis. Looking for my first full-time role.</p>
+    </div></li>
+  </ol>
+
+
+  <div class="honors">
+    <p><strong>1st place, AI for Good Hackathon</strong><br><span class="muted">Hosted by Travelers Insurance</span></p>
+    <p><strong>Excellence Award, Accenture</strong><br><span class="muted">For data workflows that reduced production data risk</span></p>
+  </div>
+</section>
+
+<footer id="contact">
+  <h2>Hiring for data engineering or data science? I'd like to talk.</h2>
+    <a class="cta" href="mailto:kkriday02@gmail.com">Email me</a>
+  <p class="small">Built by hand in HTML, CSS and plain JavaScript. The models on this page are the real ones from my repositories.</p>
+</footer>
+
+</div>
 
 <script>
-const $ = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const sleep = ms => new Promise(r => setTimeout(r, RM ? Math.min(ms, 40) : ms));
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const NS = 'http://www.w3.org/2000/svg';
-const el = (tag, attrs = {}, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; };
-const txt = (p, x, y, s, cls, anchor = 'start') => { const t = el('text', { x, y, class: cls, 'text-anchor': anchor }, p); t.textContent = s; return t; };
-$('#yr').textContent = new Date().getFullYear();
+const M = {"test_auc":0.8449,"intercept":-0.89315,"numeric":{"tenure":{"mean":32.48509052183174,"std":24.56656301538815},"MonthlyCharges":{"mean":64.92996095136671,"std":30.135430576006627},"TotalCharges":{"mean":2299.33468228612,"std":2279.001996496138},"num_add_ons":{"mean":2.0580404685835996,"std":1.8544873460841271},"avg_monthly_spend":{"mean":64.93814413016061,"std":30.22218932557974},"price_change":{"mean":-0.00818317879390006,"std":2.598358271956661}},"categorical":{"gender":{"categories":["Female","Male"],"drop":"Female"},"SeniorCitizen":{"categories":["No","Yes"],"drop":"No"},"Partner":{"categories":["No","Yes"],"drop":"No"},"Dependents":{"categories":["No","Yes"],"drop":"No"},"PhoneService":{"categories":["No","Yes"],"drop":"No"},"MultipleLines":{"categories":["No","No phone service","Yes"],"drop":null},"InternetService":{"categories":["DSL","Fiber optic","No"],"drop":null},"OnlineSecurity":{"categories":["No","No internet service","Yes"],"drop":null},"OnlineBackup":{"categories":["No","No internet service","Yes"],"drop":null},"DeviceProtection":{"categories":["No","No internet service","Yes"],"drop":null},"TechSupport":{"categories":["No","No internet service","Yes"],"drop":null},"StreamingTV":{"categories":["No","No internet service","Yes"],"drop":null},"StreamingMovies":{"categories":["No","No internet service","Yes"],"drop":null},"Contract":{"categories":["Month-to-month","One year","Two year"],"drop":null},"PaperlessBilling":{"categories":["No","Yes"],"drop":"No"},"PaymentMethod":{"categories":["Bank transfer (automatic)","Credit card (automatic)","Electronic check","Mailed check"],"drop":null},"tenure_band":{"categories":["0-6m","13-24m","25-48m","49-72m","7-12m"],"drop":null},"auto_pay":{"categories":["No","Yes"],"drop":"No"}},"coef":{"tenure":-0.52967,"MonthlyCharges":0.17369,"TotalCharges":-0.08682,"num_add_ons":-0.04195,"avg_monthly_spend":0.17323,"price_change":-0.00038,"gender_Male":0.02647,"SeniorCitizen_Yes":0.15468,"Partner_Yes":0.00683,"Dependents_Yes":-0.19286,"PhoneService_Yes":-0.16183,"MultipleLines_No":-0.20254,"MultipleLines_No phone service":0.16114,"MultipleLines_Yes":0.04071,"InternetService_DSL":-0.2615,"InternetService_Fiber optic":0.32633,"InternetService_No":-0.06553,"OnlineSecurity_No":0.23161,"OnlineSecurity_No internet service":-0.06553,"OnlineSecurity_Yes":-0.16678,"OnlineBackup_No":0.11507,"OnlineBackup_No internet service":-0.06553,"OnlineBackup_Yes":-0.05024,"DeviceProtection_No":0.05304,"DeviceProtection_No internet service":-0.06553,"DeviceProtection_Yes":0.01179,"TechSupport_No":0.20492,"TechSupport_No internet service":-0.06553,"TechSupport_Yes":-0.14009,"StreamingTV_No":-0.06389,"StreamingTV_No internet service":-0.06553,"StreamingTV_Yes":0.12873,"StreamingMovies_No":-0.07254,"StreamingMovies_No internet service":-0.06553,"StreamingMovies_Yes":0.13737,"Contract_Month-to-month":0.62986,"Contract_One year":-0.0368,"Contract_Two year":-0.59376,"PaperlessBilling_Yes":0.31091,"PaymentMethod_Bank transfer (automatic)":-0.0561,"PaymentMethod_Credit card (automatic)":-0.05303,"PaymentMethod_Electronic check":0.22734,"PaymentMethod_Mailed check":-0.1189,"tenure_band_0-6m":0.48329,"tenure_band_13-24m":-0.19553,"tenure_band_25-48m":-0.1994,"tenure_band_49-72m":-0.01768,"tenure_band_7-12m":-0.07137,"auto_pay_Yes":-0.10913},"defaults":{"gender":"Male","SeniorCitizen":"No","Partner":"No","Dependents":"No","tenure":29.0,"PhoneService":"Yes","MultipleLines":"No","InternetService":"Fiber optic","OnlineSecurity":"No","OnlineBackup":"No","DeviceProtection":"No","TechSupport":"No","StreamingTV":"No","StreamingMovies":"No","Contract":"Month-to-month","PaperlessBilling":"Yes","PaymentMethod":"Electronic check","MonthlyCharges":70.5,"TotalCharges":1394.925},"test":{"p":[0.1213,0.8511,0.1678,0.5899,0.0894,0.7704,0.642,0.2454,0.0238,0.578,0.5102,0.1592,0.3812,0.833,0.2526,0.2014,0.0694,0.7942,0.3916,0.1837,0.899,0.4182,0.0833,0.0835,0.4245,0.3611,0.7518,0.8369,0.0749,0.9265,0.7089,0.6562,0.0474,0.037,0.93,0.5195,0.6613,0.0203,0.9131,0.3782,0.0285,0.9326,0.5553,0.459,0.1324,0.7392,0.8344,0.5841,0.0463,0.6103,0.0361,0.9136,0.3834,0.5712,0.4957,0.7651,0.1609,0.1796,0.1793,0.026,0.0342,0.1121,0.3849,0.3284,0.5537,0.6653,0.5021,0.4444,0.4,0.8593,0.0252,0.0538,0.7835,0.3815,0.1071,0.1015,0.1716,0.6902,0.468,0.0261,0.1022,0.0579,0.4205,0.9349,0.1952,0.6298,0.8626,0.7265,0.6866,0.2454,0.7835,0.5329,0.0506,0.7622,0.5851,0.0576,0.7388,0.0393,0.837,0.3826,0.8779,0.7913,0.6899,0.6324,0.4709,0.0194,0.2703,0.1628,0.1366,0.1474,0.0762,0.8704,0.3096,0.7488,0.8151,0.1293,0.7561,0.6515,0.1212,0.0328,0.1448,0.8526,0.0652,0.1182,0.8873,0.0702,0.5842,0.3974,0.8176,0.2323,0.3961,0.5829,0.2847,0.385,0.1444,0.4214,0.0867,0.216,0.0413,0.5409,0.1321,0.2294,0.8111,0.083,0.0825,0.1743,0.149,0.582,0.631,0.5782,0.0567,0.6911,0.3365,0.5087,0.9259,0.5514,0.8393,0.6557,0.6987,0.7146,0.1342,0.335,0.0185,0.0398,0.257,0.3897,0.1094,0.3199,0.2288,0.055,0.638,0.9139,0.2797,0.3997,0.5976,0.7255,0.0378,0.0354,0.5931,0.3636,0.8366,0.1409,0.9072,0.5371,0.0189,0.5376,0.1632,0.6562,0.2498,0.1203,0.3776,0.6771,0.8016,0.0568,0.7063,0.6024,0.5609,0.6486,0.6941,0.6663,0.3606,0.0458,0.1176,0.1464,0.4035,0.3013,0.218,0.4356,0.4235,0.0359,0.3452,0.6675,0.626,0.0835,0.0583,0.5932,0.0246,0.7197,0.7143,0.2136,0.2991,0.3313,0.637,0.163,0.863,0.2601,0.0239,0.2871,0.8463,0.8854,0.2202,0.7901,0.7088,0.1085,0.8996,0.9124,0.582,0.6326,0.3143,0.7617,0.8403,0.7463,0.2393,0.2521,0.7241,0.7165,0.853,0.0928,0.0876,0.6716,0.0979,0.23,0.2287,0.1217,0.5601,0.0703,0.1749,0.5128,0.4726,0.6384,0.7544,0.1986,0.0318,0.2657,0.7908,0.3827,0.8377,0.0595,0.6671,0.7381,0.7614,0.0363,0.5933,0.5412,0.1665,0.8542,0.8756,0.7893,0.9341,0.2259,0.679,0.2256,0.705,0.1375,0.6961,0.8812,0.4486,0.2081,0.7818,0.0877,0.3947,0.3812,0.1201,0.1891,0.2564,0.5349,0.5886,0.1945,0.1061,0.1612,0.0342,0.5676,0.8483,0.0649,0.8673,0.4211,0.1332,0.2868,0.4202,0.3161,0.8798,0.84,0.1737,0.0841,0.1752,0.0705,0.2726,0.2352,0.5141,0.8202,0.6994,0.8483,0.5837,0.2276,0.527,0.1297,0.1475,0.7762,0.2638,0.0456,0.4026,0.3991,0.1428,0.1172,0.0579,0.068,0.7927,0.1568,0.028,0.0707,0.0594,0.8888,0.3357,0.6363,0.9246,0.1764,0.0509,0.7366,0.3863,0.8361,0.336,0.2368,0.4595,0.4193,0.0244,0.4527,0.1915,0.765,0.1392,0.8739,0.8534,0.0891,0.3156,0.4698,0.2296,0.1836,0.4001,0.1466,0.0942,0.8001,0.7346,0.7961,0.5277,0.5633,0.5137,0.2627,0.2119,0.6117,0.2522,0.1179,0.2483,0.3517,0.0515,0.8617,0.5267,0.5205,0.6152,0.8367,0.0625,0.667,0.0656,0.2195,0.6699,0.1164,0.449,0.2018,0.0796,0.1095,0.036,0.7053,0.1091,0.482,0.5112,0.4282,0.0283,0.4311,0.2163,0.6681,0.835,0.1343,0.4668,0.7973,0.8353,0.7207,0.333,0.4253,0.4015,0.9301,0.2369,0.6679,0.1685,0.3772,0.6862,0.6546,0.0402,0.4036,0.6896,0.8431,0.0257,0.0232,0.0822,0.3965,0.372,0.349,0.2778,0.889,0.0443,0.1234,0.2433,0.4806,0.3011,0.7228,0.2666,0.3865,0.4594,0.5094,0.0351,0.0889,0.7471,0.8684,0.7194,0.2315,0.392,0.4687,0.885,0.0251,0.518,0.044,0.0436,0.588,0.0659,0.361,0.5196,0.1169,0.0335,0.1825,0.1028,0.6481,0.2577,0.1673,0.3311,0.2636,0.3331,0.1033,0.2934,0.0245,0.4582,0.5647,0.6962,0.7284,0.7606,0.8326,0.0249,0.4945,0.8653,0.0847,0.0397,0.1015,0.9167,0.5229,0.6719,0.8207,0.3521,0.7845,0.0363,0.8327,0.4876,0.5293,0.0699,0.7556,0.0579,0.5345,0.7981,0.0243,0.1369,0.0727,0.4979,0.0302,0.6305,0.0303,0.9408,0.2469,0.3071,0.1626,0.8161,0.2598,0.1425,0.4137,0.6071,0.3389,0.1249,0.5263,0.3772,0.6976,0.2705,0.6298,0.2869,0.4323,0.5171,0.0307,0.7281,0.2199,0.5365,0.8918,0.2517,0.3705,0.5702,0.0332,0.8726,0.4229,0.4644,0.2768,0.8686,0.1657,0.8064,0.3343,0.0908,0.1413,0.7971,0.0402,0.3048,0.102,0.6791,0.2905,0.039,0.8882,0.8268,0.7683,0.2767,0.6937,0.2369,0.5742,0.5631,0.144,0.1329,0.7377,0.7952,0.8743,0.888,0.6502,0.0484,0.5742,0.8698,0.7478,0.0412,0.4758,0.603,0.4581,0.0375,0.1071,0.0266,0.7895,0.0257,0.0224,0.1513,0.0934,0.9053,0.3152,0.1268,0.755,0.5082,0.5971,0.4933,0.8214,0.871,0.1914,0.046,0.0522,0.5871,0.118,0.3697,0.7901,0.0419,0.8118,0.8456,0.0954,0.1924,0.5209,0.3102,0.088,0.025,0.3999,0.2281,0.5448,0.3374,0.4148,0.0576,0.0993,0.9279,0.4007,0.1365,0.879,0.7257,0.0329,0.0511,0.3926,0.0419,0.9486,0.7598,0.8892,0.9313,0.1065,0.7117,0.0968,0.7844,0.3461,0.2048,0.1429,0.2798,0.3805,0.0211,0.7932,0.1643,0.2457,0.0384,0.5779,0.5096,0.9515,0.8511,0.3168,0.7113,0.5282,0.3168,0.8172,0.9344,0.0199,0.2577,0.3963,0.7138,0.0474,0.2242,0.1456,0.0442,0.8373,0.0189,0.2773,0.5765,0.1595,0.5486,0.3238,0.6659,0.3836,0.3248,0.2428,0.8011,0.1187,0.0765,0.3102,0.7105,0.4026,0.0742,0.2202,0.1172,0.354,0.7237,0.8632,0.5447,0.0493,0.6171,0.6201,0.1102,0.2477,0.1586,0.9154,0.0477,0.446,0.123,0.2943,0.1464,0.6044,0.7058,0.2844,0.179,0.05,0.3368,0.0266,0.417,0.7265,0.0343,0.0485,0.9084,0.8379,0.7011,0.9051,0.6324,0.1914,0.3826,0.4291,0.8342,0.2174,0.0495,0.0238,0.312,0.7487,0.1023,0.6821,0.7888,0.0985,0.9091,0.6299,0.4107,0.5096,0.0359,0.8666,0.8737,0.7559,0.1545,0.3954,0.037,0.1169,0.8883,0.714,0.4022,0.8022,0.5587,0.3463,0.916,0.0522,0.0727,0.8839,0.1068,0.0349,0.0345,0.4675,0.068,0.0629,0.5483,0.266,0.6616,0.1144,0.7165,0.0288,0.9137,0.6071,0.7687,0.5243,0.6201,0.2816,0.1581,0.3177,0.7915,0.8833,0.2265,0.6406,0.9076,0.6754,0.5887,0.2092,0.1696,0.0712,0.2219,0.1138,0.1098,0.7362,0.0631,0.0567,0.6056,0.2818,0.9333,0.2965,0.1456,0.223,0.1132,0.031,0.8976,0.1161,0.1542,0.4781,0.6216,0.4218,0.0426,0.7183,0.0683,0.3738,0.2022,0.0841,0.6986,0.4604,0.1606,0.5239,0.4505,0.3194,0.0866,0.8737,0.9267,0.0999,0.8629,0.8137,0.7878,0.0596,0.2943,0.6747,0.2333,0.2763,0.042,0.1782,0.7627,0.0661,0.9156,0.7158,0.823,0.564,0.1124,0.8776,0.6904,0.144,0.1132,0.0198,0.1296,0.7995,0.0959,0.2491,0.512,0.0558,0.711,0.1307,0.2231,0.8171,0.0793,0.1634,0.0374,0.112,0.7413,0.0506,0.7491,0.4007,0.717,0.3049,0.4767,0.1207,0.3646,0.1755,0.0903,0.6882,0.6013,0.6471,0.6935,0.059,0.066,0.0266,0.5163,0.5178,0.898,0.5349,0.4231,0.4105,0.4061,0.4126,0.4362,0.0684,0.77,0.7937,0.8841,0.0423,0.746,0.131,0.2252,0.6844,0.6979,0.9443,0.4711,0.3032,0.5755,0.4585,0.7012,0.0371,0.5688,0.0564,0.8786,0.2784,0.8573,0.0275,0.2521,0.3181,0.7416,0.0837,0.7258,0.8745,0.3896,0.3834,0.2234,0.8696,0.158,0.704,0.8184,0.1773,0.3319,0.5363,0.2495,0.2062,0.795,0.8239,0.1652,0.268,0.0619,0.631,0.0539,0.4977,0.4012,0.5321,0.2507,0.0867,0.2586,0.584,0.0617,0.4964,0.691,0.0513,0.7092,0.026,0.8753,0.089,0.2264,0.875,0.101,0.6828,0.3737,0.9121,0.8786,0.7967,0.7703,0.1382,0.9051,0.0272,0.8942,0.0192,0.6001,0.8528,0.8576,0.2539,0.8934,0.0983,0.6656,0.2535,0.0303,0.113,0.7833,0.6756,0.0306,0.0406,0.0391,0.5412,0.4329,0.8596,0.0662,0.3005,0.8468,0.3572,0.4956,0.6974,0.7342,0.4318,0.3436,0.0854,0.0305,0.2293,0.0406,0.9036,0.5853,0.5329,0.1165,0.0357,0.3086,0.7694,0.6155,0.9079,0.4602,0.6257,0.0378,0.6517,0.6053,0.7248,0.3336,0.1939,0.2851,0.5369,0.1292,0.8214,0.0684,0.1366,0.6856,0.1345,0.5765,0.058,0.3472,0.2832,0.1707,0.2215,0.4524,0.4008,0.0813,0.042,0.7022,0.6233,0.4021,0.0853,0.0634,0.7082,0.3532,0.4072,0.0668,0.1082,0.4392,0.3893,0.8677,0.4973,0.4028,0.1459,0.4836,0.3847,0.8017,0.1557,0.2382,0.091,0.1416,0.4825,0.1359,0.2774,0.8645,0.5734,0.1211,0.1248,0.1238,0.6789,0.0855,0.0351,0.8096,0.0532,0.8298,0.0254,0.0445,0.646,0.0837,0.4521,0.7969,0.3855,0.9103,0.4775,0.1414,0.0412,0.2996,0.4707,0.4309,0.7619,0.7969,0.4039,0.1096,0.2544,0.6279,0.249,0.2822,0.089,0.8196,0.8709,0.7057,0.6529,0.0529,0.1376,0.894,0.1154,0.9582,0.4767,0.891,0.7836,0.6378,0.2003,0.1188,0.403,0.1684,0.0285,0.1827,0.599,0.7342,0.0705,0.6291,0.0276,0.6615,0.6386,0.2089,0.9435,0.0578,0.0696,0.6278,0.4874,0.0732,0.3165,0.8838,0.8871,0.9174,0.6372,0.6959,0.0425,0.0591,0.8415,0.0273,0.5381,0.6252,0.867,0.0718,0.1102,0.052,0.1613,0.5104,0.9065,0.0717,0.6606,0.0306,0.5139,0.952,0.6612,0.6231,0.3636,0.0391,0.0437,0.0763,0.1511,0.8371,0.4078,0.7242,0.6115,0.6934,0.8018,0.7063,0.0419,0.0807,0.7656,0.0428,0.6757,0.8385,0.7484,0.7306,0.3015,0.0956,0.7621,0.9191,0.0542,0.1507,0.074,0.0859,0.4501,0.0789,0.8225,0.8503,0.6561,0.1747,0.9158,0.2106,0.2298,0.8598,0.4174,0.14,0.4882,0.6943,0.1995,0.2461,0.1063,0.7059,0.7067,0.8657,0.176,0.7033,0.7691,0.601,0.4337,0.037,0.1709,0.1027,0.9365,0.2093,0.0335,0.7154,0.4976,0.239,0.1723,0.0284,0.4686,0.3723,0.3184,0.7418,0.3936,0.0516,0.8786,0.3996,0.7052,0.1714,0.8557,0.7698,0.6746,0.1712,0.0371,0.6769,0.9515,0.9026,0.7513,0.7244,0.6512,0.0864,0.0908,0.0265,0.7663,0.0453,0.453,0.4663,0.8673,0.3487,0.6545,0.8076,0.0699,0.2017,0.0306,0.2486,0.1465,0.328,0.6579,0.0588,0.2113,0.6812,0.5004,0.1055,0.7552,0.8042,0.5221,0.8892,0.1434,0.6066,0.5281,0.0337,0.816,0.1446,0.9155,0.0795,0.0923,0.0923,0.3387,0.2728,0.0545,0.3003,0.8616,0.0654,0.8168,0.8445,0.5717,0.1871,0.019,0.9001,0.5636,0.3714,0.6041,0.2395,0.3813,0.599,0.1001,0.0265,0.3671,0.6011,0.9076,0.8905,0.2404,0.8751,0.9009,0.0308,0.5692,0.762,0.3825,0.6201,0.3902,0.1019,0.0411,0.8383,0.7366,0.882,0.0859,0.0919,0.0485,0.4904,0.3689,0.0975,0.677,0.1206,0.6008,0.0266,0.3346,0.339,0.4757,0.6886,0.3262,0.3274,0.2974,0.5238,0.0674,0.7419,0.0452,0.6443,0.1763,0.3018,0.2252,0.4781,0.7649,0.0338,0.23,0.1629,0.6108,0.2981,0.7388,0.7898,0.0738,0.2371,0.3766,0.8572,0.8027,0.0435,0.1218,0.0365,0.1877,0.0226,0.038,0.7836,0.6069,0.0409,0.6411,0.1197,0.308,0.7197,0.0851,0.4838,0.9355,0.1263,0.3931,0.0623,0.4991,0.5187,0.3986,0.3205,0.535,0.5019,0.507,0.8869,0.0387,0.5751,0.4699,0.0931,0.4124,0.294,0.7697,0.6081,0.0838,0.1749,0.7265,0.6569,0.7809,0.1028,0.3516,0.7441,0.0505,0.3933,0.402,0.6451,0.2353,0.7401,0.1401,0.7063,0.6022,0.1044,0.8826,0.0895,0.6292,0.8469,0.3987,0.0743,0.8422,0.1633,0.0603,0.051,0.0799,0.1295,0.0553,0.3684,0.0313,0.0341],"y":[0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,1,1,0,1,0,0,0,0,1,0,1,0,1,1,0,0,0,0,0,1,0,0,0,1,0,1,0,0,0,1,0,0,0,0,0,1,0,0,1,1,1,1,1,1,0,0,1,0,0,0,0,1,0,0,0,0,1,1,0,0,0,1,1,0,1,0,0,1,1,0,0,0,1,0,1,1,0,1,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,1,0,0,1,0,1,0,1,0,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,1,1,1,0,0,0,0,0,1,0,1,0,0,0,1,0,1,0,0,0,0,0,0,1,0,1,1,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,1,0,0,1,1,1,0,0,0,1,1,0,0,1,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,1,1,0,1,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,1,0,0,0,1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1,0,1,1,1,0,1,0,1,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0,1,0,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0,0,0,1,0,1,1,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,1,0,1,1,1,1,0,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,1,1,0,0,1,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,1,1,0,0,0,1,1,1,0,1,0,1,0,0,0,0,0,1,0,0,0,0,0,1,1,0,0,0,1,1,0,0,0,1,1,1,1,0,0,1,1,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,1,1,0,0,0,1,0,0,1,0,1,0,0,1,1,0,0,0,0,0,1,0,0,0,0,1,1,0,1,1,0,0,1,0,1,1,0,1,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,1,1,0,0,0,0,0,1,0,1,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,1,1,0,1,0,0,0,1,0,0,0,0,1,0,0,1,1,1,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,1,0,1,0,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,1,0,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,1,0,0,0,0,0,0,0,1,0,1,1,1,0,0,1,0,0,0,0,0,0,0,1,0,0,1,0,0,1,0,1,0,0,0,0,1,0,1,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,1,0,1,1,0,0,0,0,1,0,1,0,0,0,0,0,0,0,1,0,0,0,1,0,1,0,0,0,0,0,0,0,1,0,0,1,1,0,1,1,0,0,1,0,0,0,0,0,0,1,0,1,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,1,1,1,1,0,0,1,0,0,0,1,0,1,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,1,0,0,0,0,1,0,0,0,1,1,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,1,0,1,0,0,1,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1,0,1,0,0,1,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,1,1,0,1,0,0,0,0,0,0,1,0,0,0,0,0,1,0,1,0,1,1,1,0,1,0,0,0,1,1,0,1,0,1,1,0,0,0,1,0,1,1,1,1,0,0,1,1,0,0,0,0,0,0,0,0,1,0,1,0,0,1,0,0,1,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,1,1,0,0,0,1,0,1,1,0,0,0,0,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,1,0,1,0,0,1,0,1,0,0,0,0,0,0,0,1,0,0,1,0,0,0,1,0,1,1,0,0,0,0,0,0,1,0,1,0,1,1,0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,0,1,0,1,0,1,0,0,0,0,1,0,0,0,1,0,1,1,0,0,0,1,1,0,0,0,0,0,0,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,1,1,0,0,0,1,0,0,0,0,0,0,1,1,0,0,1,1,1,0,0,0,0,0,1,0,0,1,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0],"m":[114.05,100.15,78.35,78.2,82.65,99.85,99.15,24.1,19.75,45.05,106.05,114.85,30.2,84.8,48.8,84.5,19.5,91.0,105.7,35.4,74.85,28.5,20.05,19.8,69.15,54.55,89.25,102.25,25.1,89.45,90.05,24.2,20.55,23.4,90.4,96.1,44.95,19.9,74.5,55.25,20.3,91.45,70.4,19.6,65.4,110.1,75.25,66.65,20.35,75.6,25.1,102.45,19.95,51.0,51.2,77.65,63.7,85.5,40.9,20.55,74.55,20.4,91.2,50.7,50.7,54.9,60.4,49.55,74.05,80.05,25.0,20.25,76.1,78.95,73.0,19.9,111.1,74.4,20.45,19.65,20.05,80.1,98.6,89.55,19.7,114.1,73.85,25.05,102.8,110.8,85.8,95.9,20.6,74.95,45.95,38.25,69.95,20.0,25.2,20.1,104.85,70.0,78.3,109.8,57.45,19.7,110.5,64.3,105.25,19.6,24.5,90.7,48.8,24.9,24.8,107.4,43.3,80.0,104.1,20.75,95.5,76.35,91.3,45.05,70.6,80.8,89.15,91.2,91.25,19.75,20.4,40.65,110.35,64.9,66.15,55.65,20.85,54.65,80.6,99.45,114.7,105.4,75.05,49.4,18.25,111.05,19.6,96.75,69.7,87.9,40.4,78.15,99.4,55.3,77.0,26.05,78.75,29.95,45.4,85.25,104.05,74.85,19.55,20.1,95.2,20.65,55.0,106.55,19.95,76.15,69.8,79.5,69.4,19.4,96.55,70.2,25.3,25.0,88.4,50.15,69.95,29.9,74.9,50.05,19.95,89.4,67.45,49.9,65.35,81.0,89.8,49.95,79.85,19.75,105.35,83.85,44.3,91.0,99.0,80.55,60.6,19.7,20.25,24.25,19.4,93.15,49.75,19.65,19.4,19.8,99.9,49.95,89.05,19.95,56.15,34.65,64.95,94.2,78.9,65.25,95.8,64.85,49.8,20.9,94.55,98.45,19.6,20.45,104.25,89.15,111.15,90.2,91.25,81.8,74.5,76.05,111.1,68.55,45.0,100.85,30.4,95.9,89.95,105.15,59.2,98.15,84.5,20.85,26.1,74.0,20.55,18.85,20.85,84.1,46.0,19.55,20.2,88.8,100.55,101.4,55.3,113.75,25.4,20.0,73.5,51.2,74.4,65.85,111.5,48.6,29.9,24.85,49.2,25.85,115.5,85.95,85.55,89.95,88.35,20.05,24.95,20.1,49.9,19.65,79.55,106.7,55.7,99.0,85.0,20.15,19.9,70.45,116.8,66.3,20.55,90.45,94.3,19.0,24.6,45.9,25.1,108.15,74.1,70.8,95.15,61.55,73.05,69.45,20.05,19.95,90.4,74.55,53.5,63.7,75.0,25.05,99.35,44.45,21.0,76.65,96.35,70.35,50.45,20.3,69.5,80.55,108.75,88.75,81.2,79.6,20.45,100.45,89.45,66.25,90.8,71.45,69.75,59.65,19.75,19.85,63.8,69.55,51.1,62.05,85.0,98.3,19.9,76.65,66.4,100.45,75.9,85.95,60.65,50.85,24.45,59.1,109.1,101.3,115.85,94.9,35.1,24.65,56.15,109.45,55.15,115.65,53.75,61.6,20.35,90.6,89.75,98.1,74.25,55.0,90.1,64.9,56.3,89.05,112.95,19.45,100.7,20.05,19.35,87.95,59.5,55.3,49.25,80.8,20.45,99.1,19.55,75.65,105.5,35.8,25.15,19.2,40.1,103.15,20.5,45.85,114.45,20.7,80.95,59.1,19.55,48.85,19.85,78.75,98.35,35.45,20.2,89.85,74.9,91.15,75.5,29.75,20.05,79.6,19.3,48.75,74.75,91.3,49.15,106.75,19.1,20.8,75.85,69.6,19.9,20.3,19.7,104.0,23.9,102.6,35.0,80.5,74.1,76.8,60.55,67.25,109.8,73.75,55.8,105.75,19.6,103.75,70.9,72.35,66.85,90.4,100.3,26.2,94.0,19.55,90.1,20.1,85.0,24.1,69.95,41.6,19.55,111.3,97.95,100.55,87.25,74.85,60.3,58.95,19.3,88.8,48.55,45.55,81.7,109.2,65.2,24.25,108.25,48.2,81.05,72.65,71.05,64.0,23.9,34.5,111.4,63.9,67.4,18.8,80.95,95.65,84.25,69.7,103.9,55.3,23.65,89.85,93.65,69.0,20.25,104.45,25.95,95.4,70.7,23.75,78.8,62.8,89.2,20.6,50.15,75.55,84.6,102.0,92.05,97.65,105.65,56.3,81.15,44.65,43.75,94.7,19.5,97.0,107.9,89.4,48.95,80.6,116.6,19.45,58.35,19.95,80.15,18.8,100.0,93.5,80.45,84.9,64.4,25.05,70.75,39.1,50.25,80.1,80.0,35.05,29.65,20.45,66.4,60.6,54.2,25.25,18.95,20.8,86.1,40.65,24.4,70.3,85.4,42.6,81.75,106.15,110.05,56.7,103.75,81.4,76.9,84.15,25.05,41.15,96.4,74.4,24.9,48.75,83.9,50.75,20.2,19.3,95.3,76.05,19.55,50.05,19.3,100.0,20.5,19.4,54.9,49.8,74.35,94.15,20.65,90.45,73.05,70.55,99.1,95.65,71.65,100.25,19.75,24.9,79.6,19.9,20.2,99.0,24.25,100.05,99.3,20.3,55.25,100.5,23.5,19.8,19.75,20.75,103.2,106.25,49.9,69.5,90.55,88.6,76.45,19.75,20.35,87.05,106.4,24.05,25.05,19.85,37.7,96.6,86.0,69.9,105.3,59.6,90.5,19.05,98.85,39.9,20.5,20.25,72.25,19.5,62.65,75.4,110.9,94.3,25.55,83.85,94.15,100.95,75.3,19.25,30.5,89.15,70.15,79.4,85.3,20.05,100.55,20.0,75.6,25.1,55.3,19.9,89.9,74.85,19.9,94.45,72.25,70.15,48.65,104.7,50.3,54.2,19.7,110.6,100.2,49.35,24.05,55.2,52.2,54.55,84.7,50.2,110.25,109.15,74.85,80.5,103.95,92.45,53.95,50.8,40.3,94.95,20.45,75.85,25.1,85.55,70.15,20.55,38.55,91.0,79.3,19.7,64.65,24.65,79.8,19.45,91.35,76.5,24.3,89.9,95.65,79.75,25.35,99.8,74.95,61.9,54.7,106.95,90.45,18.9,24.75,20.65,18.95,83.55,70.2,94.05,50.05,58.35,75.5,71.05,56.8,55.95,80.65,79.15,90.65,53.5,53.65,55.95,23.55,20.65,69.1,57.2,20.3,74.35,61.45,19.65,90.75,92.0,52.85,71.0,20.15,68.75,19.5,84.8,20.85,90.05,25.75,94.1,100.95,20.6,85.75,19.85,84.85,92.4,80.5,100.05,98.85,85.55,54.3,80.85,75.65,78.8,61.55,84.35,80.35,84.6,49.9,57.95,49.65,19.75,90.55,39.0,63.3,35.2,68.8,19.35,94.1,109.05,85.7,50.1,109.05,19.6,65.2,19.8,84.4,73.9,70.1,20.1,49.0,79.2,53.95,45.3,91.15,95.7,81.15,19.1,100.55,20.75,20.6,99.9,54.25,109.7,19.55,75.7,84.0,19.5,69.5,78.95,106.35,19.6,108.65,97.7,45.0,80.65,89.8,54.55,78.05,66.1,75.55,96.2,74.95,89.95,64.4,73.9,89.85,75.2,68.45,19.75,53.7,80.0,26.2,19.25,100.55,24.95,90.85,20.45,20.4,74.4,53.65,67.5,24.2,75.75,57.55,81.35,25.25,19.75,89.05,104.05,65.5,20.1,19.5,59.0,19.4,101.15,50.3,31.0,25.0,72.95,69.35,24.35,69.1,65.5,90.85,56.3,53.85,99.2,64.95,68.25,50.3,20.05,50.5,74.9,70.95,19.55,50.35,58.55,110.5,45.9,85.65,84.05,94.4,65.05,35.65,90.65,44.15,19.2,98.75,88.1,70.15,81.05,94.05,20.05,49.85,45.55,45.1,20.4,98.85,77.85,55.65,108.95,105.2,70.0,110.15,103.5,86.5,40.2,100.9,66.6,71.85,84.15,102.6,99.7,59.9,59.9,20.55,45.95,19.8,98.0,19.95,35.1,109.55,60.35,39.55,69.6,81.0,107.25,83.15,19.8,68.65,25.35,79.35,84.5,78.75,74.9,93.05,79.65,55.7,94.2,67.75,95.55,101.9,64.4,85.0,19.55,75.05,64.05,85.95,70.05,75.75,19.8,74.7,25.0,85.35,58.35,20.55,74.35,25.3,91.15,25.6,66.5,25.6,19.85,69.5,74.85,70.1,58.6,72.75,103.7,29.1,50.45,44.65,19.25,108.1,20.1,59.85,56.05,19.6,79.0,66.05,106.5,114.9,54.65,69.5,79.95,43.95,94.1,20.2,23.9,20.45,44.8,84.3,88.95,94.2,114.9,84.25,81.7,93.4,96.55,88.7,19.5,109.1,44.1,55.2,20.3,20.85,92.3,54.25,19.75,43.55,19.8,50.2,26.0,69.65,89.6,20.25,75.4,20.7,44.0,93.5,97.25,77.35,19.05,84.9,19.65,85.6,100.75,90.8,101.3,97.8,73.75,89.5,19.45,104.0,109.5,35.4,106.1,20.1,94.7,75.4,49.35,60.8,115.15,72.9,103.85,60.25,76.9,87.25,19.5,74.4,20.5,65.7,89.4,79.15,51.35,70.0,20.3,79.9,19.9,114.1,64.15,45.85,59.8,45.0,95.95,90.35,100.35,74.65,104.05,53.95,97.2,62.45,75.5,55.25,71.0,48.75,94.3,92.3,114.95,74.4,24.6,95.1,18.85,95.6,84.1,81.2,105.05,92.15,20.6,40.25,57.55,113.15,99.5,69.9,20.15,29.15,19.35,107.75,67.8,116.0,85.05,25.7,81.65,44.75,71.05,20.35,87.55,74.25,75.8,105.35,94.65,104.75,26.0,20.85,75.85,45.25,105.25,105.0,94.4,105.5,39.4,20.0,79.6,89.8,94.2,20.35,33.9,77.35,84.15,105.9,74.3,69.75,70.45,20.15,24.2,20.05,95.5,69.55,108.25,76.25,49.8,80.85,69.35,86.05,36.15,20.1,90.7,88.7,95.15,75.0,49.95,72.15,20.9,20.0,94.25,101.95,86.9,54.45,85.95,20.65,99.0,43.9,95.4,93.5,86.2,64.2,99.25,20.4,24.7,35.55,108.9,115.5,20.55,99.8,84.25,21.2,84.1,45.35,98.9,98.05,51.45,81.15,94.75,84.35,59.55,38.5,19.25,79.0,89.2,55.0,82.3,113.2,100.75,29.3,64.85,20.4,104.4,55.0,105.2,45.2,93.55,20.85,79.0,63.15,45.8,55.7,95.1,75.5,89.05,50.35,20.1,104.75,95.45,74.3,90.6,75.45,104.6,59.5,82.55,19.85,96.05,61.35,44.45,19.75,70.45,82.85,74.15,90.35,60.3,104.65,19.7,110.75,110.25,53.4,80.7,18.7,89.7,48.95,19.6,20.1,56.55,40.15,69.4,69.9,113.65,96.05,48.8,19.85,55.4,19.35,77.15,60.05,36.1,25.0,73.55,84.05,59.5,54.8,83.75,74.8,84.1,75.55,108.2,109.75,20.3,70.65,75.3,20.95,80.35,89.65,49.7,49.5,59.7,20.65,54.9,49.15,74.95,80.55,19.95,69.7,69.6,19.75,102.7,24.6,89.2,55.8,102.85,68.7,25.75,73.5,53.8,44.55,70.5,108.15,19.45,85.5,20.05,54.95,89.1,53.35,95.25,19.45,95.85,99.1,59.8,93.8,19.85,89.45,85.7,111.95,75.85,99.8,25.0,99.15,34.0,19.55,20.3,24.85,96.65,81.0,69.1,108.55,87.55,108.5,75.3,84.3,20.0,40.55,50.0,59.85,80.85,20.4,107.7,74.0,79.95,20.5,65.65,75.1,76.45,67.8,86.1,53.85,96.1,95.05,19.55,81.3,83.25,61.4,20.75,19.65,104.85,74.1,61.65,45.3,64.5,78.85,25.15,70.25,24.9,100.7,19.55,53.15,35.65,94.3,94.1,29.95,83.25,79.05,79.15,34.7,80.65,79.8,65.9,69.95,20.6,51.3,106.0,99.3,56.35,50.6,69.05,99.05,98.25,88.15,69.25,108.3,73.1,70.3,19.05,19.85,84.4,35.8,86.1,61.3,24.5,87.2,20.3,20.65,19.7,70.45]}};
 
-/* tooltip */
-const tip = $('#tip');
-function bindTip(node, html) {
-  node.addEventListener('mousemove', e => {
-    tip.innerHTML = html; tip.style.opacity = 1;
-    const r = tip.getBoundingClientRect();
-    let x = e.clientX + 14, y = e.clientY + 14;
-    if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 14;
-    if (y + r.height > innerHeight - 8) y = e.clientY - r.height - 14;
-    tip.style.left = x + 'px'; tip.style.top = y + 'px';
-  });
-  node.addEventListener('mouseleave', () => tip.style.opacity = 0);
+/* ---------- churn model, ported from the sklearn pipeline ---------- */
+const NUM = Object.keys(M.numeric);
+const ADDONS = ["OnlineSecurity","OnlineBackup","DeviceProtection","TechSupport","StreamingTV","StreamingMovies"];
+function band(t){return t<=6?"0-6m":t<=12?"7-12m":t<=24?"13-24m":t<=48?"25-48m":"49-72m"}
+function featurize(raw){
+  const x = {...raw};
+  x.num_add_ons = ADDONS.filter(a=>x[a]==="Yes").length;
+  x.avg_monthly_spend = x.tenure>0 ? x.TotalCharges/x.tenure : x.MonthlyCharges;
+  x.price_change = x.MonthlyCharges - x.avg_monthly_spend;
+  x.tenure_band = band(x.tenure);
+  x.auto_pay = /automatic/.test(x.PaymentMethod) ? "Yes":"No";
+  return x;
 }
-
-/* ================= rail / progress ================= */
-(function () {
-  const links = $$('#rail a'), fill = $('#railFill'), prog = $('#progress');
-  const secs = $$('[data-stage]');
-  function onScroll() {
-    const max = document.documentElement.scrollHeight - innerHeight;
-    const p = max > 0 ? scrollY / max : 0;
-    prog.style.width = (p * 100) + '%';
-    let cur = 0;
-    secs.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * .45) cur = i; });
-    links.forEach((a, i) => { a.classList.toggle('on', i === cur); a.classList.toggle('done', i < cur); });
-    const first = links[0].offsetTop, last = links[links.length - 1].offsetTop;
-    fill.style.height = (links[cur].offsetTop - first) + 'px';
-    void last;
+function logit(raw){
+  const x = featurize(raw); let z = M.intercept;
+  for(const c of NUM){ z += M.coef[c] * (x[c]-M.numeric[c].mean)/M.numeric[c].std; }
+  for(const [c,info] of Object.entries(M.categorical)){
+    const v = String(x[c]); if(info.drop!==null && v===info.drop) continue;
+    const w = M.coef[c+"_"+v]; if(w!==undefined) z += w;
   }
-  addEventListener('scroll', onScroll, { passive: true }); onScroll();
-})();
-
-/* ================= 01 HERO: messy-data pipeline ================= */
-const RAW = [
-  { id: 'acn',   dup: false, cells: [['acenture ', 'Accenture', 'typo'], ['assoc. sw engineer', 'Associate Software Engineer', 'fmt'], ['2024-3', '2024-03', 'fmt'], ['07/2025', '2025-07', 'fmt'], ['aws;sql', 'AWS, SQL', 'fmt']] },
-  { id: 'mbusa', dup: false, cells: [['Mercedes Benz usa', 'Mercedes-Benz USA', 'typo'], ['research asst', 'Research Assistant', 'fmt'], ['aug-25', '2025-08', 'fmt'], ['NULL', '2026-05', 'null'], ['rag,sklearn', 'RAG, scikit-learn', 'fmt']] },
-  { id: 'acn2',  dup: true,  cells: [['Accenture'], ['Associate Software Engineer'], ['Mar 2024'], ['Jul 2025'], ['AWS, SQL']] },
-  { id: 'chubb', dup: false, cells: [['CHUBB', 'Chubb', 'fmt'], ['de intern', 'Data Engineering Intern', 'fmt'], ['2026-6', '2026-06', 'fmt'], ['2026-8', '2026-08', 'fmt'], ['snowflake;mdm', 'Snowflake, MDM', 'fmt']] },
-  { id: 'chubb2', dup: true, cells: [['chubb '], ['DE Intern'], ['06/2026'], ['08/2026'], ['Snowflake']] }
-];
-const COLS = ['org', 'role', 'start', 'end', 'stack'];
-const ORDER = ['chubb', 'mbusa', 'acn'];
-
-function renderRaw() {
-  const t = $('#rawTbl');
-  t.innerHTML = `<div class="g-row g-head"><div class="ix">#</div>${COLS.map(c => `<div>${c}</div>`).join('')}</div>` +
-    RAW.map((r, i) => `<div class="g-row" data-id="${r.id}"><div class="ix">${i + 1}</div>${r.cells.map((c, j) => `<div><span class="cell" data-c="${j}">${esc(c[0])}</span></div>`).join('')}</div>`).join('');
-  $('#log').innerHTML = '';
-  logLine('info', 'loaded raw/kriday_experience.csv (5 rows, 5 cols). Press run.');
-  $('#fileName').textContent = 'raw/kriday_experience.csv'; $('#fileName').classList.remove('loaded');
-  setBadge('idle', '');
+  return z;
 }
-let t0 = 0;
-function logLine(kind, msg) {
-  const log = $('#log');
-  const secs = t0 ? ((performance.now() - t0) / 1000).toFixed(2).padStart(5, '0') : '00.00';
-  log.insertAdjacentHTML('beforeend', `<div><span class="t">[${secs}s]</span><span class="tag-${kind}">${{ scan: 'WARN', ok: ' OK ', info: 'INFO', err: 'ERR ' }[kind]}</span>  ${msg}</div>`);
-  log.scrollTop = log.scrollHeight;
-}
-function setBadge(text, cls) { const b = $('#badge'); b.textContent = text; b.className = 'badge ' + cls; }
-function scramble(node, target, dur = 420) {
-  return new Promise(res => {
-    if (RM) { node.textContent = target; return res(); }
-    const chars = '▓▒░01#%$&', start = performance.now();
-    (function f(now) {
-      const p = Math.min((now - start) / dur, 1), n = Math.floor(p * target.length);
-      node.textContent = target.slice(0, n) + Array.from({ length: Math.max(0, Math.min(target.length - n, 6)) }, () => chars[Math.random() * chars.length | 0]).join('');
-      p < 1 ? requestAnimationFrame(f) : (node.textContent = target, res());
-    })(start);
-  });
-}
-let running = false, ran = false;
-async function runPipeline() {
-  if (running) return;
-  running = true;
-  const btn = $('#runBtn'); btn.disabled = true; btn.classList.remove('pulse');
-  if (ran) { renderRaw(); await sleep(250); }
-  t0 = performance.now();
-  setBadge('running', 'run');
-  logLine('info', 'dag kriday_pipeline started · 5 tasks');
-  await sleep(500);
+const prob = raw => 1/(1+Math.exp(-logit(raw)));
 
-  // 1. validate
-  let typos = 0, fmts = 0, nulls = 0;
-  for (const r of RAW) {
-    if (r.dup) continue;
-    for (const [j, c] of r.cells.entries()) {
-      const node = $(`[data-id="${r.id}"] [data-c="${j}"]`);
-      node.classList.add('issue-' + c[2]);
-      c[2] === 'typo' ? typos++ : c[2] === 'null' ? nulls++ : fmts++;
-      await sleep(55);
-    }
-  }
-  $$('.g-row').forEach(row => { const r = RAW.find(x => x.id === row.dataset.id); if (r && r.dup) row.classList.add('dup'); });
-  logLine('scan', `validate: ${typos} misspellings · ${fmts} format issues · ${nulls} null · 2 duplicate rows`);
-  await sleep(900);
-
-  // 2. dedup
-  $$('.g-row.dup').forEach(row => row.classList.add('gone'));
-  logLine('ok', 'dedup: dropped 2 rows (key = lower(trim(org)) + start month)');
-  await sleep(700);
-
-  // 3. standardize
-  const jobs = [];
-  for (const r of RAW) {
-    if (r.dup) continue;
-    r.cells.forEach((c, j) => {
-      if (c[2] === 'null') return;
-      const node = $(`[data-id="${r.id}"] [data-c="${j}"]`);
-      jobs.push(sleep(jobs.length * 35).then(() => scramble(node, c[1])).then(() => { node.className = 'cell fixed'; }));
-    });
-  }
-  await Promise.all(jobs);
-  logLine('ok', 'standardize: org names, titles → canonical · dates → YYYY-MM · stack → comma list');
-  await sleep(500);
-
-  // 4. fill nulls
-  const nullNode = $('[data-id="mbusa"] [data-c="3"]');
-  await scramble(nullNode, '2026-05', 500); nullNode.className = 'cell fixed';
-  logLine('ok', 'fill: 1 null end_date resolved from source record');
-  await sleep(500);
-
-  // 5. load: sort rows by start desc (FLIP)
-  const tbl = $('#rawTbl'), rows = ORDER.map(id => $(`[data-id="${id}"]`));
-  const before = new Map(rows.map(r => [r, r.getBoundingClientRect().top]));
-  rows.forEach((r, i) => { tbl.appendChild(r); r.querySelector('.ix').textContent = i + 1; });
-  $$('.g-row.gone').forEach(r => tbl.appendChild(r));
-  rows.forEach(r => {
-    const dy = before.get(r) - r.getBoundingClientRect().top;
-    if (!dy || RM) return;
-    r.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 500, easing: 'cubic-bezier(.2,.8,.2,1)' });
-  });
-  await sleep(550);
-  $('#fileName').textContent = 'warehouse.dim_experience'; $('#fileName').classList.add('loaded');
-  logLine('ok', 'load: 3 rows → warehouse.dim_experience · ordered by start_date desc');
-  const dur = ((performance.now() - t0) / 1000).toFixed(1);
-  logLine('info', `dag succeeded in ${dur}s · scroll down to see each row ↓`);
-  setBadge('✓ success', 'ok');
-  btn.textContent = '↻ replay'; btn.disabled = false; $('#runHint').textContent = '3 clean rows loaded · the rest of the page is built from them';
-  running = false; ran = true;
-}
-renderRaw();
-$('#runBtn').addEventListener('click', runPipeline);
-
-/* ================= 02 TRANSFORM: experience ================= */
-const ROLES = [
-  { id: 'chubb', org: 'Chubb', title: 'Data Engineering Intern', place: 'Jersey City, NJ', start: [2026, 6], end: [2026, 8], range: 'Jun 2026 – Aug 2026',
-    impact: [['7', 'APIs auto-validated'], ['SQL Server → Snowflake', 'migration']],
-    bullets: [
-      'Built a Python AI testing agent on the Anthropic Claude API that automatically validates 7 enterprise APIs, tightening data-quality checks across MDM and ETL pipelines.',
-      'Migrated enterprise data assets from SQL Server to Snowflake and validated data integrity across the onboarding pipeline for downstream analytics.',
-      'Automated Informatica MDM workflow orchestration and ETL processing on enterprise insurance data, cutting manual validation work.',
-      'Set up GitLab CI/CD to automatically test and deploy the MDM validation and ETL tools.'
-    ], tags: ['Snowflake', 'SQL Server', 'Informatica MDM', 'Claude API', 'Python', 'GitLab CI/CD'] },
-  { id: 'mbusa', org: 'Mercedes-Benz USA', title: 'Research Assistant', place: 'Atlanta, GA', start: [2025, 8], end: [2026, 5], range: 'Aug 2025 – May 2026',
-    impact: [['74.7 → 78%', 'retrieval recall'], ['0.88', 'ROC-AUC'], ['82%', 'fraud recall']],
-    bullets: [
-      'Designed a hybrid BM25 + semantic + RRF retrieval pipeline for a generative-AI Q&A system. Multi-query expansion raised recall from 74.68% to 78.0%.',
-      'Built Python and R ETL pipelines over 10,000+ records and trained scikit-learn fraud and churn classifiers with SHAP explanations. They reached 82% recall and 0.88 ROC-AUC.',
-      'Built Power BI and Tableau dashboards that turned model outputs into decisions stakeholders could act on.'
-    ], tags: ['RAG', 'BM25', 'scikit-learn', 'SHAP', 'R', 'Power BI', 'Tableau'] },
-  { id: 'acn', org: 'Accenture', title: 'Associate Software Engineer', place: 'India', start: [2024, 3], end: [2025, 7], range: 'Mar 2024 – Jul 2025',
-    impact: [['99.9%', 'pipeline uptime'], ['−40%', 'release cycle'], ['50+', 'SQL queries tuned']],
-    bullets: [
-      'Designed AWS data pipelines (EC2, S3, Lambda, SQS) for enterprise finance and healthcare clients, with automated failure recovery that held uptime at 99.9%.',
-      'Optimized 50+ complex SQL queries over 100K+ daily records in relational warehouses, supporting data-quality validation in regulated environments.',
-      'Cut release cycle time by 40% by rolling out GitLab CI/CD, with data-quality documentation and governance standards built in.'
-    ], tags: ['AWS', 'Lambda', 'SQS', 'S3', 'SQL', 'GitLab CI/CD'] }
-];
-let selRole = 'chubb';
-function renderXP(focus) {
-  const list = $('#xpList');
-  list.innerHTML = ROLES.map(r => `<button class="xp-item ${r.id === selRole ? 'on' : ''}" role="tab" aria-selected="${r.id === selRole}" data-role="${r.id}"><span class="o">${r.org}</span><span class="r">${r.title}</span><span class="d">${r.range}</span></button>`).join('');
-  $$('.xp-item', list).forEach(b => b.addEventListener('click', () => { selRole = b.dataset.role; renderXP(true); drawTL(); }));
-  const r = ROLES.find(x => x.id === selRole), d = $('#xpDetail');
-  d.innerHTML = `<div class="fade-in"><h3>${r.org}</h3><div class="meta">${r.title} · ${r.range} · ${r.place}</div>
-    <div class="impact">${r.impact.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>
-    <ul>${r.bullets.map(b => `<li>${b}</li>`).join('')}</ul>
-    <div class="tags">${r.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div></div>`;
-  if (focus) list.querySelector('.on').focus({ preventScroll: true });
-}
-function drawTL() {
-  const svg = $('#tl'); svg.innerHTML = '';
-  const W = svg.clientWidth || 900, H = 64, L = 4, R = 4, by = 26, bh = 26;
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H);
-  const a = 2024, b = 2027, x = t => L + (t - a) / (b - a) * (W - L - R);
-  for (let y = a; y <= b; y++) { el('line', { x1: x(y), x2: x(y), y1: 16, y2: H, class: 'gl' }, svg); if (y < b) txt(svg, x(y) + 4, 11, y, 'yr'); }
-  const now = new Date(), tn = now.getFullYear() + now.getMonth() / 12;
-  if (tn > a && tn < b) { el('line', { x1: x(tn), x2: x(tn), y1: 16, y2: H, class: 'now' }, svg); txt(svg, x(tn) - 4, 11, 'now', 'nowl', 'end'); }
-  ROLES.forEach(r => {
-    const s = r.start[0] + (r.start[1] - 1) / 12, e = r.end[0] + r.end[1] / 12;
-    const rect = el('rect', { x: x(s), y: by, width: Math.max(x(e) - x(s) - 2, 4), height: bh, rx: 4, class: 'bar' + (r.id === selRole ? ' on' : '') }, svg);
-    if (x(e) - x(s) > 70) txt(svg, x(s) + 8, by + 17, r.org, 'bl');
-    rect.addEventListener('click', () => { selRole = r.id; renderXP(); drawTL(); });
-    bindTip(rect, `<b>${r.org}</b><br>${r.title}<br><span class="m">${r.range}</span>`);
-  });
-}
-renderXP(); drawTL();
-new ResizeObserver(drawTL).observe($('#tl'));
-
-/* ================= 03 LOAD: project jobs ================= */
-$$('[data-dag]').forEach(d => {
-  d.innerHTML = d.dataset.dag.split('|').map(s => `<span class="n">${s}</span>`).join('<span class="a">→</span>');
-});
-const jobInit = {};
-async function runJob(art) {
-  if (art.dataset.running) return;
-  art.dataset.running = 1;
-  const badge = $('[data-badge]', art), btns = $$('[data-run]', art);
-  btns.forEach(b => b.disabled = true);
-  badge.textContent = 'running'; badge.className = 'badge run';
-  const nodes = $$('.dag .n', art);
-  nodes.forEach(n => n.className = 'n');
-  $('.results', art).classList.remove('open');
-  for (const n of nodes) { n.classList.add('active'); await sleep(260); n.className = 'n done'; }
-  badge.textContent = '✓ success'; badge.className = 'badge ok';
-  $('.results', art).classList.add('open');
-  btns.forEach(b => b.disabled = false);
-  $('.job-head [data-run]', art).textContent = '↻ rerun';
-  jobInit[art.dataset.job] && jobInit[art.dataset.job]();
-  delete art.dataset.running;
-}
-$$('.job').forEach(art => $$('[data-run]', art).forEach(b => b.addEventListener('click', () => runJob(art))));
-
-/* DAIS */
-const DAIS = { sem: { recall: 74.7, scope: 33 }, hyb: { recall: 78.0, scope: 100 } };
-function daisSet(mode) {
-  const art = $('[data-job="dais"]');
-  $$('.seg button', art).forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
-  const d = DAIS[mode];
-  $('[data-out="recall"]', art).textContent = d.recall.toFixed(1) + '%';
-  $('[data-out="scope"]', art).textContent = d.scope + '%';
-  $('[data-bar="recall"]', art).style.width = d.recall + '%';
-  $('[data-bar="scope"]', art).style.width = d.scope + '%';
-}
-jobInit.dais = () => {
-  $$('[data-job="dais"] [data-judge]').forEach(v => v.style.width = v.dataset.judge + '%');
-  daisSet('sem'); setTimeout(() => daisSet('hyb'), RM ? 0 : 700);
+/* controls */
+const OPTIONS = {
+  Contract:[["Month-to-month","Month to month"],["One year","1 year"],["Two year","2 years"]],
+  InternetService:[["DSL","DSL"],["Fiber optic","Fiber"],["No","None"]],
+  PaymentMethod:[["Electronic check","E-check"],["Mailed check","Mailed check"],["Bank transfer (automatic)","Auto bank"],["Credit card (automatic)","Auto card"]],
+  TechSupport:[["Yes","Yes"],["No","No"]],
+  OnlineSecurity:[["Yes","Yes"],["No","No"]],
+  Dependents:[["Yes","Yes"],["No","No"]]
 };
-$$('[data-job="dais"] .seg button').forEach(b => b.addEventListener('click', () => daisSet(b.dataset.mode)));
-
-/* CustomerLens API explorer */
-const API = [
-  { m: 'POST', p: '/ingest', d: 'Loads the raw tickets and customers CSVs, infers the schema, profiles quality, cleans, and builds the retrieval index.', ex: `curl -X POST localhost:8000/ingest \\\n  -H 'Content-Type: application/json' \\\n  -d '{"tickets_path": "data/tickets.csv",\n       "customers_path": "data/customers.csv"}'` },
-  { m: 'GET', p: '/profile', d: 'Returns the data-quality profile: null counts, duplicates and per-column stats for each table.', ex: 'curl localhost:8000/profile | python -m json.tool' },
-  { m: 'POST', p: '/ask', d: 'Answers a natural-language question about the tickets. Each answer comes with ticket-ID citations and relevance scores.', ex: `curl -X POST localhost:8000/ask \\\n  -H 'Content-Type: application/json' \\\n  -d '{"question": "What refund issues were reported for Beacon Analytics?", "k": 3}'` },
-  { m: 'POST', p: '/eval', d: 'Runs the fixed Q&A eval harness and reports hit_rate@3, MRR, keyword coverage and citation precision.', ex: 'curl -X POST localhost:8000/eval' },
-  { m: 'GET', p: '/health', d: 'Liveness check for the containerized service.', ex: 'curl localhost:8000/health' }
-];
-let apiSel = 2;
-function renderAPI() {
-  $('#apiList').innerHTML = API.map((a, i) => `<button class="${i === apiSel ? 'on' : ''}" data-i="${i}"><span class="m ${a.m.toLowerCase()}">${a.m}</span>${a.p}</button>`).join('');
-  $$('#apiList button').forEach(b => b.addEventListener('click', () => { apiSel = +b.dataset.i; renderAPI(); }));
-  const a = API[apiSel];
-  $('#apiDoc').innerHTML = `<div class="fade-in"><span class="m ${a.m.toLowerCase()} mono">${a.m}</span> <b class="mono">${a.p}</b><div style="margin-top:6px">${a.d}</div><pre>${esc(a.ex)}</pre></div>`;
-}
-renderAPI();
-
-/* CLV leaderboard */
-const CLV = [
-  { n: 'Random Forest', r2: 0.9113, rmse: 0.1982, mae: 0.0911 },
-  { n: 'XGBoost', r2: 0.9023, rmse: 0.2079, mae: 0.1088 },
-  { n: 'Decision Tree', r2: 0.8918, rmse: 0.2189, mae: 0.1017 },
-  { n: 'Linear Reg.', r2: 0.4291, rmse: 0.5027, mae: 0.3811 },
-  { n: 'KNN', r2: 0.2196, rmse: 0.5877, mae: 0.4384 }
-];
-let clvSel = 0;
-function drawCLV(grow) {
-  const svg = $('#clvChart'); svg.innerHTML = '';
-  const W = 400, LW = 104, R = 46, rh = 28, top = 2, bh = 16, H = top + CLV.length * rh + 18;
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  const x = v => LW + v * (W - LW - R);
-  [0, .5, 1].forEach(t => { el('line', { x1: x(t), x2: x(t), y1: 0, y2: H - 16, class: 'gl' }, svg); txt(svg, x(t), H - 3, t, 'ax', 'middle'); });
-  CLV.forEach((m, i) => {
-    const y = top + i * rh;
-    txt(svg, LW - 10, y + rh / 2 + 4, m.n, 'lbl', 'end');
-    const r = el('rect', { x: x(0), y: y + (rh - bh) / 2, height: bh, rx: 4, width: grow ? 0 : x(m.r2) - x(0), class: 'b', fill: i === clvSel ? 'var(--accent)' : 'var(--accent)', opacity: i === clvSel ? 1 : .35 }, svg);
-    const v = txt(svg, x(m.r2) + 6, y + rh / 2 + 4, m.r2.toFixed(3), 'v');
-    const hit = el('rect', { x: 0, y, width: W, height: rh, fill: 'transparent', style: 'cursor:pointer' }, svg);
-    hit.addEventListener('click', () => { clvSel = i; drawCLV(false); });
-    bindTip(hit, `<b>${m.n}</b><br><span class="m">R² ${m.r2.toFixed(3)} · RMSE ${m.rmse.toFixed(3)}</span>`);
-    if (grow) requestAnimationFrame(() => requestAnimationFrame(() => r.setAttribute('width', x(m.r2) - x(0))));
-    void v;
+const state = {Contract:"Month-to-month",InternetService:"Fiber optic",PaymentMethod:"Credit card (automatic)",TechSupport:"Yes",OnlineSecurity:"No",Dependents:"Yes"};
+const $ = s => document.querySelector(s);
+document.querySelectorAll("#churnForm .seg").forEach(g=>{
+  const k = g.dataset.key;
+  OPTIONS[k].forEach(([v,label])=>{
+    const b=document.createElement("button"); b.type="button"; b.textContent=label; b.dataset.v=v;
+    b.addEventListener("click",()=>{state[k]=v; syncSeg(); renderChurn();}); g.appendChild(b);
   });
-  const m = CLV[clvSel];
-  $('#clvStats').innerHTML = `<div><b>${m.r2.toFixed(3)}</b>R²</div><div><b>${m.rmse.toFixed(3)}</b>RMSE</div><div><b>${m.mae.toFixed(3)}</b>MAE</div>`;
-}
-drawCLV(false);
-jobInit.clv = () => drawCLV(true);
-
-/* ================= 04 SERVE: counters ================= */
-const countIO = new IntersectionObserver(es => es.forEach(e => {
-  if (!e.isIntersecting) return;
-  countIO.unobserve(e.target);
-  const n = e.target, to = +n.dataset.count, dec = +(n.dataset.dec || 0), pre = n.dataset.pre || '', suf = n.dataset.suf || '';
-  const t = performance.now(), D = RM ? 1 : 1100;
-  (function f(now) {
-    const p = Math.min((now - t) / D, 1), v = to * (1 - Math.pow(1 - p, 3));
-    n.textContent = pre + v.toFixed(dec) + suf;
-    if (p < 1) requestAnimationFrame(f);
-  })(t);
-}), { threshold: .6 });
-$$('[data-count]').forEach(n => countIO.observe(n));
-
-/* ================= 05 QUERY: SQLite in the browser ================= */
-const SEED = `
-CREATE TABLE experience (org TEXT, role TEXT, start_date TEXT, end_date TEXT, location TEXT, stack TEXT);
-INSERT INTO experience VALUES
- ('Chubb','Data Engineering Intern','2026-06','2026-08','Jersey City, NJ','Snowflake, SQL Server, Informatica MDM, Claude API, GitLab CI/CD'),
- ('Mercedes-Benz USA','Research Assistant','2025-08','2026-05','Atlanta, GA','RAG, BM25, scikit-learn, SHAP, R, Power BI, Tableau'),
- ('Accenture','Associate Software Engineer','2024-03','2025-07','India','AWS EC2, S3, Lambda, SQS, SQL, GitLab CI/CD');
-CREATE TABLE projects (name TEXT, type TEXT, stack TEXT, headline TEXT, url TEXT);
-INSERT INTO projects VALUES
- ('DAIS','RAG / GenAI','pgvector, BM25, Llama 3.1, Streamlit, Docker','78% keyword recall; 4.91/5 answer relevance','github.com/kkriday/dais-rag-project'),
- ('CustomerLens','Data quality / API','FastAPI, pandas, TF-IDF, pytest, Docker','CSV → profiled, cleaned, queryable API with citations','github.com/kkriday/customer-lens'),
- ('CLV Prediction','ML regression','scikit-learn, XGBoost, GridSearchCV','R² 0.911 on log CLV (tuned Random Forest)','github.com/kkriday/Predicting-Customer-Lifetime-Value-in-Auto-Insurance');
-CREATE TABLE skills (category TEXT, skill TEXT);
-INSERT INTO skills VALUES
- ('language','Python'),('language','SQL'),('language','R'),('language','Java'),('language','C++'),
- ('cloud_data','AWS EC2'),('cloud_data','AWS S3'),('cloud_data','AWS Lambda'),('cloud_data','AWS SQS'),('cloud_data','Snowflake'),('cloud_data','PostgreSQL'),('cloud_data','pgvector'),
- ('engineering','ETL / ELT'),('engineering','Informatica MDM'),('engineering','Docker'),('engineering','GitLab CI/CD'),('engineering','Data quality & validation'),
- ('ml_ai','scikit-learn'),('ml_ai','XGBoost'),('ml_ai','SHAP'),('ml_ai','RAG'),('ml_ai','Claude API'),('ml_ai','LLM evaluation'),
- ('analytics','Power BI'),('analytics','Tableau'),('analytics','Statistical modeling');
-CREATE TABLE metrics (metric TEXT, value REAL, unit TEXT, source TEXT);
-INSERT INTO metrics VALUES
- ('pipeline uptime',99.9,'%','Accenture'),('release cycle reduction',40,'%','Accenture'),('SQL queries optimized',50,'+','Accenture'),
- ('APIs auto-validated',7,'','Chubb'),('fraud model ROC-AUC',0.88,'','Mercedes-Benz USA'),('fraud recall',82,'%','Mercedes-Benz USA'),
- ('retrieval recall',78,'%','DAIS / Mercedes-Benz USA'),('GPA',4.11,'/4.0','Georgia State');
-CREATE TABLE education (degree TEXT, school TEXT, finished TEXT, gpa REAL);
-INSERT INTO education VALUES ('M.S. Data Science & Analytics','Georgia State University','2026-12',4.11),('B.E. Mechanical Engineering','Sri Ramakrishna Engineering College','2023',NULL);
-CREATE TABLE awards (title TEXT, issuer TEXT);
-INSERT INTO awards VALUES ('1st Place, AI for Good Hackathon','Travelers Insurance'),('Excellence Award','Accenture');
-CREATE TABLE contact (channel TEXT, value TEXT);
-INSERT INTO contact VALUES ('email','kkriday02@gmail.com'),('linkedin','linkedin.com/in/kriday-kallalathil'),('github','github.com/kkriday');
-`;
-const PRESETS = [
-  ['experience', "SELECT org, role, start_date, end_date\nFROM experience\nORDER BY start_date DESC;"],
-  ['projects', "SELECT name, type, headline\nFROM projects;"],
-  ['skills by category', "SELECT category, COUNT(*) AS skills\nFROM skills\nGROUP BY category\nORDER BY skills DESC;"],
-  ['uses Snowflake?', "SELECT org, role\nFROM experience\nWHERE stack LIKE '%Snowflake%';"],
-  ['awards', "SELECT * FROM awards;"],
-  ['hire_kriday()', "SELECT channel, value\nFROM contact;"]
-];
-let db = null, sqlLoading = false;
-$('#chips').innerHTML = PRESETS.map(([n], i) => `<button class="chip" data-i="${i}">${n}</button>`).join('');
-$('#sql').value = PRESETS[0][1];
-$$('#chips .chip').forEach(c => c.addEventListener('click', () => { $('#sql').value = PRESETS[+c.dataset.i][1]; runSQL(); }));
-$('#qRun').addEventListener('click', runSQL);
-$('#sql').addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); runSQL(); } });
-
-function loadSQL() {
-  if (sqlLoading) return; sqlLoading = true;
-  const s = document.createElement('script');
-  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.14.2/sql-wasm.js';
-  s.onload = () => initSqlJs({ locateFile: f => 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.14.2/' + f }).then(SQL => {
-    db = new SQL.Database(); db.run(SEED);
-    $('#engine').textContent = 'SQLite (WASM) ready · 7 tables';
-    buildSchema(); runSQL();
-  }).catch(err => { $('#engine').textContent = 'engine failed to load: ' + err.message; });
-  s.onerror = () => { $('#engine').textContent = 'could not load SQLite engine (offline?)'; };
-  document.head.appendChild(s);
-}
-new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { loadSQL(); o.disconnect(); } }, { rootMargin: '600px' }).observe($('#query'));
-
-function buildSchema() {
-  const res = db.exec("SELECT name FROM sqlite_master WHERE type='table' ORDER BY rowid");
-  const box = $('#schema');
-  res[0].values.forEach(([t], i) => {
-    const cols = db.exec(`PRAGMA table_info(${t})`)[0].values;
-    const n = db.exec(`SELECT COUNT(*) FROM ${t}`)[0].values[0][0];
-    box.insertAdjacentHTML('beforeend', `<details ${i < 2 ? 'open' : ''}><summary>${t} <span style="color:var(--muted)">(${n})</span></summary>${cols.map(c => `<button class="col" data-t="${t}" data-c="${c[1]}">${c[1]} <em>${c[2].toLowerCase()}</em></button>`).join('')}</details>`);
+});
+function syncSeg(){
+  document.querySelectorAll("#churnForm .seg").forEach(g=>{
+    const k=g.dataset.key, noNet = state.InternetService==="No" && (k==="TechSupport"||k==="OnlineSecurity");
+    g.querySelectorAll("button").forEach(b=>{b.setAttribute("aria-pressed", b.dataset.v===state[k]); b.disabled=noNet; b.style.opacity=noNet?.4:1;});
   });
-  $$('.schema .col').forEach(b => b.addEventListener('click', () => {
-    $('#sql').value = `SELECT ${b.dataset.c}\nFROM ${b.dataset.t};`; runSQL();
-  }));
 }
-function runSQL() {
-  const out = $('#qOut');
-  if (!db) { out.innerHTML = '<div class="qstat">engine still loading…</div>'; loadSQL(); return; }
-  const q = $('#sql').value.trim();
-  const t = performance.now();
-  try {
-    const res = db.exec(q);
-    const ms = (performance.now() - t).toFixed(1);
-    if (!res.length) { out.innerHTML = `<div class="qstat"><span class="ok">✓</span> query ok · 0 rows · ${ms} ms</div>`; return; }
-    const { columns, values } = res[res.length - 1];
-    const isNum = v => typeof v === 'number';
-    let html = `<div class="qstat"><span class="ok">✓</span> ${values.length} row${values.length === 1 ? '' : 's'} · ${ms} ms</div>`;
-    html += `<div class="rtable-wrap"><table class="rtable"><thead><tr>${columns.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${values.map(r => `<tr>${r.map(v => `<td class="${isNum(v) ? 'num' : ''}">${v === null ? '<span style="color:var(--muted)">NULL</span>' : esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-    const chartable = columns.length === 2 && values.length > 1 && values.length <= 12 && values.every(r => typeof r[0] === 'string' && isNum(r[1]));
-    if (chartable) html += '<div class="qchart"><div class="qstat">auto-chart: ' + esc(columns[1]) + ' by ' + esc(columns[0]) + '</div><svg id="qsvg"></svg></div>';
-    out.innerHTML = html;
-    if (chartable) qChart(values);
-  } catch (e) {
-    out.innerHTML = `<div class="qstat"><span class="err">✗ ${esc(e.message)}</span></div><div class="hint">tip: try <span class="mono">SELECT * FROM metrics;</span> or click a table on the left</div>`;
+function customer(over={}){
+  const s = {...state, ...over};
+  const tenure = +(over.tenure ?? $("#tenure").value), monthly = +(over.MonthlyCharges ?? $("#monthly").value);
+  const raw = {...M.defaults, ...s, tenure, MonthlyCharges:monthly, TotalCharges:tenure*monthly};
+  if(raw.InternetService==="No"){ ADDONS.forEach(a=>raw[a]="No internet service"); }
+  return raw;
+}
+const LABEL = {Contract:"Contract",tenure:"Time as customer",MonthlyCharges:"Monthly bill",InternetService:"Internet",PaymentMethod:"Payment method",TechSupport:"Tech support",OnlineSecurity:"Online security",Dependents:"Dependents"};
+function renderChurn(){
+  $("#tenureOut").textContent = $("#tenure").value + (+$("#tenure").value===1?" month":" months");
+  $("#monthlyOut").textContent = "$"+$("#monthly").value;
+  const p = prob(customer());
+  const pct = Math.round(p*100);
+  $("#churnP").textContent = pct+"%";
+  $("#churnP").style.color = p>=.41 ? "var(--risk)" : "var(--green)";
+  $("#churnVerdict").textContent = p>=.41 ? "High risk. This customer gets a call from the retention team." : "Low enough risk. The retention budget goes elsewhere.";
+  const bar=$("#churnBar"); bar.style.width = pct+"%"; bar.style.background = p>=.41?"var(--risk)":"var(--green)";
+  // effect of each answer versus the typical customer
+  const typical = {Contract:M.defaults.Contract,tenure:M.defaults.tenure,MonthlyCharges:M.defaults.MonthlyCharges,InternetService:M.defaults.InternetService,PaymentMethod:M.defaults.PaymentMethod,TechSupport:M.defaults.TechSupport,OnlineSecurity:M.defaults.OnlineSecurity,Dependents:M.defaults.Dependents};
+  const effects = Object.keys(LABEL).map(k=>({k, d: p - prob(customer({[k]:typical[k]}))}))
+    .filter(e=>Math.abs(e.d)>=0.005).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).slice(0,6);
+  const max = Math.max(.25, ...effects.map(e=>Math.abs(e.d)));
+  $("#drivers").innerHTML = effects.length ? effects.map(e=>{
+    const w = Math.abs(e.d)/max*50, up = e.d>0;
+    return `<li><span>${LABEL[e.k]}</span><span class="bar"><i style="${up?`left:50%;width:${w}%;background:var(--risk)`:`left:${50-w}%;width:${w}%;background:var(--green)`}"></i></span><span class="v ${up?"up":"down"}">${up?"+":"−"}${Math.round(Math.abs(e.d)*100)} pts</span></li>`;
+  }).join("") : `<li style="grid-template-columns:1fr"><span class="muted">This is the most common customer in the data, so nothing stands out.</span></li>`;
+}
+["#tenure","#monthly"].forEach(s=>$(s).addEventListener("input",renderChurn));
+syncSeg(); renderChurn();
+
+/* ---------- campaign value on the real test set ---------- */
+const T = M.test, N = T.p.length;
+const fmt$ = v => (v<0?"−$":"$") + Math.abs(Math.round(v)).toLocaleString("en-US");
+const NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!==undefined)e.textContent=text;parent&&parent.appendChild(e);return e;}
+function campaign(th,cost,save,months){
+  let v=0,n=0; for(let i=0;i<N;i++){ if(T.p[i]>=th){ n++; v += T.y[i] ? save*months*T.m[i]-cost : -cost; } } return [v,n];
+}
+function renderCampaign(){
+  const cost=+$("#cost").value, save=+$("#save").value/100, months=+$("#months").value;
+  $("#costOut").textContent="$"+cost; $("#saveOut").textContent=Math.round(save*100)+"%"; $("#monthsOut").textContent=months;
+  const ths=[]; for(let t=5;t<=95;t++) ths.push(t/100);
+  const vals = ths.map(t=>campaign(t,cost,save,months));
+  let bi=0; vals.forEach((v,i)=>{ if(v[0]>vals[bi][0]) bi=i; });
+  const all = campaign(0,cost,save,months)[0];
+  const best = vals[bi];
+  $("#cBest").textContent = best[0]>0 ? Math.round(ths[bi]*100)+"%" : "None";
+  $("#cValue").textContent = best[0]>0 ? fmt$(best[0]) : "$0";
+  $("#cContacts").textContent = best[0]>0 ? best[1].toLocaleString("en-US") : "0";
+  $("#cAll").textContent = fmt$(all);
+  // chart
+  const svg=$("#campaignChart"); svg.innerHTML="";
+  const W=640,H=280,L=62,R=14,Tp=16,B=40;
+  const ys = vals.map(v=>v[0]).concat([all,0]);
+  let lo=Math.min(...ys), hi=Math.max(...ys); const pad=(hi-lo)*.08||1000; lo-=pad; hi+=pad;
+  const X=t=>L+(t-.05)/(.9)*(W-L-R), Y=v=>Tp+(hi-v)/(hi-lo)*(H-Tp-B);
+  const step = niceStep((hi-lo)/4);
+  for(let g=Math.ceil(lo/step)*step; g<=hi; g+=step){
+    el("line",{x1:L,x2:W-R,y1:Y(g),y2:Y(g),stroke:g===0?"#9DB0C6":"rgba(140,180,225,.16)","stroke-width":g===0?1.2:1},svg);
+    el("text",{x:L-8,y:Y(g)+4,"text-anchor":"end","font-size":12,fill:"#9DB0C6"},svg, g===0?"$0":(g<0?"−$":"$")+Math.abs(g/1000)+"k");
+  }
+  [.1,.3,.5,.7,.9].forEach(t=>el("text",{x:X(t),y:H-B+20,"text-anchor":"middle","font-size":12,fill:"#9DB0C6"},svg,Math.round(t*100)+"%"));
+  el("text",{x:(L+W-R)/2,y:H-4,"text-anchor":"middle","font-size":12,fill:"#9DB0C6"},svg,"Contact everyone whose churn risk is above this cutoff");
+  el("line",{x1:L,x2:W-R,y1:Y(all),y2:Y(all),stroke:"#6F849C","stroke-dasharray":"5 4"},svg);
+  el("text",{x:W-R,y:Y(all)-6,"text-anchor":"end","font-size":12,fill:"#9DB0C6"},svg,"Offer everyone");
+  const d = vals.map((v,i)=>(i?"L":"M")+X(ths[i]).toFixed(1)+" "+Y(v[0]).toFixed(1)).join(" ");
+  el("path",{d,fill:"none",stroke:"#4FC3A1","stroke-width":2.5,"stroke-linejoin":"round"},svg);
+  if(best[0]>0){
+    const bx=X(ths[bi]), by=Y(best[0]);
+    el("line",{x1:bx,x2:bx,y1:by,y2:H-B,stroke:"#4FC3A1","stroke-dasharray":"2 3"},svg);
+    el("circle",{cx:bx,cy:by,r:5.5,fill:"#0E1A2B",stroke:"#4FC3A1","stroke-width":2.5},svg);
+    el("text",{x:bx+(bx>W-150?-10:10),y:by-10,"text-anchor":bx>W-150?"end":"start","font-size":13,"font-weight":700,fill:"#E7EEF6"},svg,"Best: "+Math.round(ths[bi]*100)+"%");
   }
 }
-function qChart(values) {
-  const svg = $('#qsvg'), W = 520, LW = 120, R = 40, rh = 26, bh = 14, H = values.length * rh;
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.maxWidth = '620px';
-  const max = Math.max(...values.map(v => v[1])) || 1, x = v => LW + v / max * (W - LW - R);
-  values.forEach(([l, v], i) => {
-    const y = i * rh;
-    txt(svg, LW - 10, y + rh / 2 + 4, l, 'lbl', 'end');
-    const r = el('rect', { x: LW, y: y + (rh - bh) / 2, width: 0, height: bh, rx: 4, fill: 'var(--accent)' }, svg);
-    r.style.transition = 'width .6s cubic-bezier(.2,.8,.2,1)';
-    requestAnimationFrame(() => requestAnimationFrame(() => r.setAttribute('width', Math.max(x(v) - LW, 2))));
-    txt(svg, x(v) + 6, y + rh / 2 + 4, v, 'v');
+function niceStep(raw){const p=Math.pow(10,Math.floor(Math.log10(raw)));const n=raw/p;return (n<1.5?1:n<3?2:n<7?5:10)*p;}
+["#cost","#save","#months"].forEach(s=>$(s).addEventListener("input",renderCampaign));
+renderCampaign();
+
+/* ---------- CLV ---------- */
+const MULT={"1":39.14,"2":120.36,"3+":78.47};
+const BOUNDS={"1":[-0.0254,0.024],"2":[-0.4054,0.642],"3+":[-0.0248,0.0225]};
+const TIERS=[{t:"1",cust:.3558,err:.0144},{t:"2",cust:.2512,err:.9525},{t:"3+",cust:.393,err:.0331}];
+let pol="1";
+const polSeg=$("#polSeg");
+[["1","1"],["2","2"],["3+","3 or more"]].forEach(([v,l])=>{const b=document.createElement("button");b.type="button";b.textContent=l;b.dataset.v=v;b.addEventListener("click",()=>{pol=v;renderCLV();});polSeg.appendChild(b);});
+function renderCLV(){
+  const prem=+$("#prem").value; $("#premOut").textContent="$"+prem;
+  polSeg.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===pol));
+  const v=prem*MULT[pol], [a,b]=BOUNDS[pol];
+  $("#clvV").textContent=fmt$(v);
+  const lo=v*Math.exp(a), hi=v*Math.exp(b);
+  $("#clvRange").innerHTML = pol==="2"
+    ? `For two-policy customers the multiplier swings from about 104 to 339, and nothing else in the data predicts it. The model's honest 80% range is <strong class="up">${fmt$(lo)} to ${fmt$(hi)}</strong>.`
+    : `The formula nails this tier. The model's 80% range is <strong class="down">${fmt$(lo)} to ${fmt$(hi)}</strong>, within about 2.5%.`;
+  const svg=$("#clvChart"); svg.innerHTML="";
+  el("text",{x:0,y:16,"font-size":14,"font-weight":700,fill:"#E7EEF6"},svg,"Where the model's error comes from, by number of policies");
+  const L=110, W=620;
+  TIERS.forEach((r,i)=>{
+    const y=44+i*54, on=r.t===pol;
+    el("text",{x:0,y:y+15,"font-size":13,"font-weight":on?700:500,fill:"#E7EEF6"},svg,r.t==="3+"?"3 or more":r.t+(r.t==="1"?" policy":" policies"));
+    el("rect",{x:L,y:y,width:(W-L)*r.cust,height:10,rx:2,fill:on?"#E7EEF6":"#3A5677"},svg);
+    el("text",{x:L+(W-L)*r.cust+6,y:y+9,"font-size":11.5,fill:"#9DB0C6"},svg,Math.round(r.cust*100)+"% of customers");
+    el("rect",{x:L,y:y+13,width:Math.max(2,(W-L)*r.err),height:14,rx:2,fill:r.t==="2"?"#F0718B":"#4FC3A1",opacity:on?1:.55},svg);
+    const ew=Math.max(2,(W-L)*r.err), inside=ew>200;
+    el("text",{x:inside?L+ew-6:L+ew+6,y:y+24,"text-anchor":inside?"end":"start","font-size":11.5,"font-weight":inside?600:400,fill:inside?"#0E1A2B":"#9DB0C6"},svg,Math.round(r.err*100)+"% of error");
   });
 }
+$("#prem").addEventListener("input",renderCLV); renderCLV();
 
-/* ================= 06 OUTPUT: typed result row ================= */
-(function () {
-  const target = $('#finalRow');
-  const parts = [
-    ['', '→ 1 row returned\n{\n  '], ['k', 'name'], ['', ': '], ['s', '"Kriday Kallalathil"'], ['', ',\n  '],
-    ['k', 'role'], ['', ': '], ['s', '"Data Engineer / AI-ML Engineer"'], ['', ',\n  '],
-    ['k', 'available'], ['', ': '], ['s', '"2026-12"'], ['', ',\n  '],
-    ['k', 'status'], ['', ': '], ['s', '"open_to_work"'], ['', '\n}']
-  ];
-  let started = false;
-  new IntersectionObserver(async (es, o) => {
-    if (!es[0].isIntersecting || started) return;
-    started = true; o.disconnect();
-    for (const [cls, s] of parts) {
-      const span = document.createElement('span'); if (cls) span.className = cls; target.appendChild(span);
-      for (const ch of s) { span.textContent += ch; if (!RM) await new Promise(r => setTimeout(r, 14)); }
-    }
-    target.insertAdjacentHTML('beforeend', ' <span class="caret"></span>');
-  }, { threshold: .5 }).observe(target);
-})();
+/* ---------- DAIS toggle ---------- */
+const DAIS={sem:{avg:74.68,s2:33,sdg:0},hyb:{avg:78.0,s2:100,sdg:100}};
+function renderDais(m){
+  document.querySelectorAll("#daisSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));
+  $("#dAvg").style.width=DAIS[m].avg+"%"; $("#dAvgV").textContent=DAIS[m].avg.toFixed(1)+"%";
+  $("#dS2").style.width=DAIS[m].s2+"%"; $("#dSdg").style.width=DAIS[m].sdg+"%"; $("#dSdgV").textContent=DAIS[m].sdg+"%"; $("#dS2V").textContent=DAIS[m].s2+"%";
+}
+document.querySelectorAll("#daisSeg button").forEach(b=>b.addEventListener("click",()=>renderDais(b.dataset.m)));
+renderDais("sem");
+
+/* ---------- hiring study ---------- */
+let guess=null, title="yes";
+const VERD={yes:"Not quite. It depends on one thing.",no:"Not quite. It matters, but in two opposite directions.",dep:"Right. It depends on whether they'd held a data title."};
+function renderHiring(){
+  document.querySelectorAll(".guess button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.g===guess));
+  document.querySelectorAll("#titleSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===title));
+  if(!guess) return;
+  $("#hWait").hidden=true; $("#hReveal").hidden=false; $("#titleField").hidden=false;
+  $("#hVerdict").textContent=VERD[guess];
+  const yes=title==="yes";
+  $("#hBig").textContent = yes ? "1.5 months sooner" : "3.7 months later";
+  $("#hBig").style.color = yes ? "var(--green)" : "var(--risk)";
+  $("#hBig").style.fontSize = "clamp(2.2rem,5vw,3.4rem)";
+  $("#hSub").textContent = yes ? "for each extra internship, if they'd already held a data-titled job." : "for each extra internship, if they hadn't. More internships without a data title went with slower hiring.";
+}
+document.querySelectorAll(".guess button").forEach(b=>b.addEventListener("click",()=>{guess=b.dataset.g;renderHiring();}));
+document.querySelectorAll("#titleSeg button").forEach(b=>b.addEventListener("click",()=>{title=b.dataset.t;renderHiring();}));
 </script>
 </body>
 </html>
